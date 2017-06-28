@@ -1,7 +1,9 @@
 ## General
 
 [Home](https://github.com/techyian/MMALSharp/wiki)  
+  
 [Installation](https://github.com/techyian/MMALSharp/wiki/Installation)  
+  
 
 ## Configuration
 
