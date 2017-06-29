@@ -39,5 +39,5 @@ Buffer headers in MMAL are the entities that hold a reference to the image data 
 After ports are configured by the consumer of the framework, the recommended number of buffer headers required for optimum performance is calculated, as well as the size of each buffer header. It is then the responsibility of the end user to construct the buffer pool and then send these to the output port of the component that shall be processing data.
 
 
-For more detailed information on the native MMAL framework, please refer to the MMAL API documentation found [here](http://www.jvcref.com/files/PI/documentation/html/index.html)
+**For more detailed information on the native MMAL framework, please refer to the MMAL API documentation found [here](http://www.jvcref.com/files/PI/documentation/html/index.html)**
 
