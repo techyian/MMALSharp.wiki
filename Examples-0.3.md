@@ -29,7 +29,7 @@ static void Main(string[] args)
             cam.Camera.PreviewPort.ConnectTo(nullSink);
             cam.ConfigureCameraSettings();
                     
-            await this.Cam.BeginProcessing(this.Cam.Camera.StillPort, imgEncoder);
+            await cam.BeginProcessing(cam.Camera.StillPort, imgEncoder);
         }
 
     });
@@ -443,7 +443,7 @@ static void Main(string[] args)
             cam.Camera.PreviewPort.ConnectTo(nullSink);
             cam.ConfigureCameraSettings();
                     
-            await this.Cam.BeginProcessing(this.Cam.Camera.StillPort, imgEncoder);
+            await cam.BeginProcessing(cam.Camera.StillPort, imgEncoder);
         }
 
     });
@@ -482,7 +482,7 @@ static void Main(string[] args)
             cam.Camera.PreviewPort.ConnectTo(renderer);
             cam.ConfigureCameraSettings();
                     
-            await this.Cam.BeginProcessing(this.Cam.Camera.VideoPort, vidEncoder);
+            await cam.BeginProcessing(cam.Camera.VideoPort, vidEncoder);
         }
 
     });
