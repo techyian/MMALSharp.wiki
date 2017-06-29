@@ -420,6 +420,7 @@ static void Main(string[] args)
 
 The `MMALResizerComponent` can be connected to your pipeline to change the width/height and encoding type/pixel format of frames captured by the camera component. The resizer component itself is an `MMALDownstreamHandlerComponent` meaning you can process data to a file directly from it without the need to connect an encoder. 
 
+```
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -449,6 +450,7 @@ static void Main(string[] args)
 
     cam.Cleanup();
 }
+```
 
 ## Splitter Component
 
@@ -456,6 +458,7 @@ The `MMALSplitterComponent` connects exclusively to the video port of the camera
 
 **Note: The output ports of the splitter component must use OPAQUE encoding**
 
+```
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -486,3 +489,4 @@ static void Main(string[] args)
 
     cam.Cleanup();
 }
+```
