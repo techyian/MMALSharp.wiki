@@ -415,3 +415,74 @@ static void Main(string[] args)
 }
 
 ```
+
+## Resizer Component
+
+The `MMALResizerComponent` can be connected to your pipeline to change the width/height and encoding type/pixel format of frames captured by the camera component. The resizer component itself is an `MMALDownstreamHandlerComponent` meaning you can process data to a file directly from it without the need to connect an encoder. 
+
+static void Main(string[] args)
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    AsyncContext.Run(async () =>
+    {                
+        using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+        using (var resizer = new MMALResizerComponent(800, 600, null))
+        using (var imgEncoder = new MMALImageEncoder(imgCaptureHandler))
+        using (var nullSink = new MMALNullSinkComponent())
+        {
+            //Create our component pipeline.         
+            resizer.ConfigureInputPort(MMALEncoding.MMAL_ENCODING_OPAQUE, MMALEncoding.MMAL_ENCODING_I420, cam.Camera.StillPort);
+            resizer.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_I420, MMALEncoding.MMAL_ENCODING_I420, 0);
+            
+            imgEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420, 90);
+                    
+            cam.Camera.StillPort.ConnectTo(resizer);                    
+            resizer.Outputs[0].ConnectTo(imgEncoder);
+            cam.Camera.PreviewPort.ConnectTo(nullSink);
+            cam.ConfigureCameraSettings();
+                    
+            await this.Cam.BeginProcessing(this.Cam.Camera.StillPort, imgEncoder);
+        }
+
+    });
+
+    cam.Cleanup();
+}
+
+## Splitter Component
+
+The `MMALSplitterComponent` connects exclusively to the video port of the camera component. From here, the splitter provides 4 output ports, allowing you to further extend your pipeline and produce up to 4 file outputs at any given time. 
+
+**Note: The output ports of the splitter component must use OPAQUE encoding**
+
+static void Main(string[] args)
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    AsyncContext.Run(async () =>
+    {                
+        using (var handler = new VideoStreamCaptureHandler("/home/pi/video/", "avi"))
+        using (var splitter = new MMALSplitterComponent(null))
+        using (var vidEncoder = new MMALVideoEncoder(handler, new MMAL_RATIONAL_T(30, 1), DateTime.Now.AddSeconds(20)))
+        using (var renderer = new MMALVideoRenderer())
+        {
+            //Create our component pipeline.         
+            splitter.ConfigureInputPort(MMALEncoding.MMAL_ENCODING_I420, MMALEncoding.MMAL_ENCODING_I420, cam.Camera.VideoPort);
+            splitter.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_OPAQUE, MMALEncoding.MMAL_ENCODING_I420, 0);
+            
+            vidEncoder.ConfigureInputPort(MMALEncoding.MMAL_ENCODING_OPAQUE, MMALEncoding.MMAL_ENCODING_I420, splitter.Outputs[0]);
+            vidEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_H264, MMALEncoding.MMAL_ENCODING_I420, 10, 25000000);
+                    
+            cam.Camera.VideoPort.ConnectTo(splitter);
+            splitter.Outputs[0].ConnectTo(vidEncoder);
+            cam.Camera.PreviewPort.ConnectTo(renderer);
+            cam.ConfigureCameraSettings();
+                    
+            await this.Cam.BeginProcessing(this.Cam.Camera.VideoPort, vidEncoder);
+        }
+
+    });
+
+    cam.Cleanup();
+}
