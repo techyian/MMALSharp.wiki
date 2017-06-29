@@ -57,7 +57,7 @@ static void Main(string[] args)
             cam.Camera.PreviewPort.ConnectTo(nullSink);
                   
             //Take images every 5 seconds for 1 minute.
-            var tl = new Timelapse { Mode = TimelapseMode.Minute, Timeout = DateTime.Now.AddMinutes(1), Value = 5 };
+            var tl = new Timelapse { Mode = TimelapseMode.Second, Timeout = DateTime.Now.AddMinutes(1), Value = 5 };
             await cam.TakePictureTimelapse(cam.Camera.StillPort, tl);
         }
 
@@ -350,7 +350,7 @@ static void Main(string[] args)
             cam.Camera.StillPort.ConnectTo(imgEncoder);                    
             cam.Camera.PreviewPort.ConnectTo(nullSink);
                     
-            var tl = new Timelapse { Mode = TimelapseMode.Minute, Timeout = DateTime.Now.AddMinutes(5), Value = 10 };
+            var tl = new Timelapse { Mode = TimelapseMode.Second, Timeout = DateTime.Now.AddMinutes(5), Value = 10 };
             await cam.TakePictureTimelapse(cam.Camera.StillPort, tl);
             
             //Process all images captured into a video at 2fps.
