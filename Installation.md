@@ -44,7 +44,7 @@ for you and output a NuGet .pkg file which you can use in your application.
 
 .NET Core is currently available on the Raspberry Pi 2 & 3 boards, using an Ubuntu flavoured distribution, e.g. Ubuntu MATE 16.04 (LTS).
 
-**Please note: The install instructions for .NET Core have changed since support was added. If you're having any issues running MMALSharp on .NET Core, please raise an issue and I'll look into it for you.**
+**Please note: The install instructions for .NET Core have changed since support was added and are subject to change in the future. The instructions below are up to date as of 30/06/2017. If you're having any issues running MMALSharp on .NET Core, please raise an issue and I'll look into it for you.**
 
 ### Installation
  
