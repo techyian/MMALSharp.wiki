@@ -44,19 +44,24 @@ for you and output a NuGet .pkg file which you can use in your application.
 
 .NET Core is currently available on the Raspberry Pi 2 & 3 boards, using an Ubuntu flavoured distribution, e.g. Ubuntu MATE 16.04 (LTS).
 
+**Please note: The install instructions for .NET Core have changed since support was added. If you're having any issues running MMALSharp on .NET Core, please raise an issue and I'll look into it for you.**
+
 ### Installation
  
-1. Download the .NET Core SDK v2.0 from [here](https://github.com/dotnet/cli) - scroll down to the 'Installers and Binaries' section and download & install the appropriate binaries.
-2. Install the following packages on your Raspberry Pi: `sudo apt-get install libunwind8 libunwind8-dev gettext libicu-dev liblttng-ust-dev libcurl4-openssl-dev libssl-dev uuid-dev unzip`
-3. Clone MMALSharp by running `git clone https://github.com/techyian/MMALSharp.git`
+1. Follow the instructions [here](https://github.com/dotnet/core/blob/master/samples/RaspberryPiInstructions.md) on how to create a self-contained application for use on your Raspberry Pi.
+2. Clone MMALSharp by running `git clone https://github.com/techyian/MMALSharp.git`
 4. Enter the `.paket` directory and run paket.bootstrapper.exe
 5. When complete, a new executable `paket.exe` can be found in the same directory - run `paket install` which will install all dependencies required for MMALSharp.
 6. Change directory back to the root solution level `cd ..`
 7. Run `dotnet restore` which will configure the .NET Core projects.
-8. Run `dotnet publish -r ubuntu.16.04-arm` - this will create a new directory called `publish` within the `/src/MMALSharpCoreExample/bin/Debug/netcoreapp2.0/ directory.
-9. Copy the contents of that folder over to your Raspberry Pi
-10. Download and extract the .NET Core runtime on your Pi from [here](https://github.com/dotnet/core-setup#daily-builds), ensuring you choose the correct distribution ([Ubuntu 16.04 download location](https://dotnetcli.blob.core.windows.net/dotnet/master/Binaries/Latest/dotnet-ubuntu.16.04-arm.latest.tar.gz) )
-11. Within the extracted directory will be an application called `dotnet`, run `sudo chmod +x ./dotnet` to make it executable, then run `dotnet LOCATION OF YOUR MMALSharpCoreExample.dll`.
+8. Within your new .NET Core solution, add the `MMALSharpCore`, `MMALSharpCore.Common` and `MMALSharpCore.FFmpeg` projects.
+9. Apply one of the examples to your `Program.cs` file in your new .NET Core app, adding any namespaces as required.
+10. Browse to the location of your new app in command prompt
+11. Run `dotnet restore` which will configure the .NET Core projects. 
+12. Run `dotnet publish -r linux-arm` - this will create a new directory called `publish` within the debug directory of your new application.
+13. Copy the contents of that folder over to your Raspberry Pi
+14. You should now have a self-contained application that can be ran on your Raspberry Pi.
+
 
 ## Building from Source
 
