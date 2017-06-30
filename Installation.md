@@ -54,13 +54,14 @@ for you and output a NuGet .pkg file which you can use in your application.
 5. When complete, a new executable `paket.exe` can be found in the same directory - run `paket install` which will install all dependencies required for MMALSharp.
 6. Change directory back to the root solution level `cd ..`
 7. Run `dotnet restore` which will configure the .NET Core projects.
-8. Within your new .NET Core solution, add the `MMALSharpCore`, `MMALSharpCore.Common` and `MMALSharpCore.FFmpeg` projects.
-9. Apply one of the examples to your `Program.cs` file in your new .NET Core app, adding any namespaces as required.
-10. Browse to the location of your new app in command prompt
-11. Run `dotnet restore` which will configure the .NET Core projects. 
-12. Run `dotnet publish -r linux-arm` - this will create a new directory called `publish` within the debug directory of your new application.
-13. Copy the contents of that folder over to your Raspberry Pi
-14. You should now have a self-contained application that can be ran on your Raspberry Pi.
+8. Within your new .NET Core solution, add the `MMALSharpCore`, `MMALSharpCore.Common` and `MMALSharpCore.FFmpeg` (optional) projects.
+9. You may now find within Visual Studio that there are missing references to `System.Object` and `System.Void` etc. This can usually be fixed by closing & reopening Visual Studio.
+10. Apply one of the examples to your `Program.cs` file in your new .NET Core app, adding any namespaces as required.
+11. Browse to the location of your new app in command prompt
+12. Run `dotnet restore` which will configure the .NET Core projects. 
+13. Run `dotnet publish -r linux-arm` - this will create a new directory called `publish` within the debug directory of your new application.
+14. Copy the contents of that folder over to your Raspberry Pi
+15. You should now have a self-contained application that can be ran on your Raspberry Pi.
 
 
 ## Building from Source
