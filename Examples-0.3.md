@@ -456,8 +456,6 @@ static void Main(string[] args)
 
 The `MMALSplitterComponent` connects exclusively to the video port of the camera component. From here, the splitter provides 4 output ports, allowing you to further extend your pipeline and produce up to 4 file outputs at any given time. 
 
-**Note: The output ports of the splitter component must use OPAQUE encoding**
-
 ```
 static void Main(string[] args)
 {                        
