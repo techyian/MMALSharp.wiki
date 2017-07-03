@@ -109,17 +109,17 @@ MMAL_PARAM_EXPOSUREMODE_FIREWORKS // fireworks: select setting optimised for fir
 
 Configure the exposure metering mode to be used by the camera. The metering mode determines how the camera measures exposure.
  
-Spot metering (MMAL_PARAM_EXPOSUREMETERINGMODE_T.MMAL_PARAM_EXPOSUREMETERINGMODE_SPOT):
+Spot metering `MMAL_PARAM_EXPOSUREMETERINGMODE_T.MMAL_PARAM_EXPOSUREMETERINGMODE_SPOT`:
  
 With spot metering, the camera will only measure a very small area of the scene and ignores everything else.
 On the Raspberry Pi camera, this will be the very centre of the image. 
  
-Average metering (MMAL_PARAM_EXPOSUREMETERINGMODE_T.MMAL_PARAM_EXPOSUREMETERINGMODE_AVERAGE):
+Average metering `MMAL_PARAM_EXPOSUREMETERINGMODE_T.MMAL_PARAM_EXPOSUREMETERINGMODE_AVERAGE`:
 
 Using this metering mode, the camera will use the light information coming from the entire scene. It does not focus on any particular
 area of the scene.
 
-Matrix metering (MMAL_PARAM_EXPOSUREMETERINGMODE_T.MMAL_PARAM_EXPOSUREMETERINGMODE_MATRIX):
+Matrix metering `MMAL_PARAM_EXPOSUREMETERINGMODE_T.MMAL_PARAM_EXPOSUREMETERINGMODE_MATRIX`:
  
 Matrix metering works by dividing the entire frame into multiple "zones" which are then analysed on an individual basis for light and dark tones.
 
