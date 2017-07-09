@@ -81,7 +81,7 @@ static void Main(string[] args)
             }            
       
             //Take images every 1 minute for 5 minutes.
-            var tl = new Timelapse { Mode = TimelapseMode.Minute, Timeout = DateTime.Now.AddMinutes(5), Value = 1 };
+            tl = new Timelapse { Mode = TimelapseMode.Minute, Timeout = DateTime.Now.AddMinutes(5), Value = 1 };
             interval = (tl.Value * 60) * 1000;
             while (DateTime.Now.CompareTo(tl.Timeout) < 0)
 	    {                
