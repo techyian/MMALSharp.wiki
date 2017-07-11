@@ -42,40 +42,52 @@ for you and output a NuGet .pkg file which you can use in your application.
 
 ## .NET Core
 
-.NET Core is currently available on the Raspberry Pi 2 & 3 boards, using an Ubuntu flavoured distribution, e.g. Ubuntu MATE 16.04 (LTS).
+.NET Core is currently available on the Raspberry Pi 2 & 3 boards.
 
-**Please note: The install instructions for .NET Core have changed since support was added and are subject to change in the future. The instructions below are up to date as of 30/06/2017. If you're having any issues running MMALSharp on .NET Core, please raise an issue and I'll look into it for you.**
+**Please note: The install instructions for .NET Core have changed since support was added and are subject to change in the future. The instructions below are up to date as of 11/07/2017. If you're having any issues running MMALSharp on .NET Core, please raise an issue and I'll look into it for you.**
 
 ### Installation
  
 1. Follow the instructions [here](https://github.com/dotnet/core/blob/master/samples/RaspberryPiInstructions.md) on how to create a self-contained application for use on your Raspberry Pi.
-2. Clone MMALSharp by running `git clone https://github.com/techyian/MMALSharp.git`
-4. Enter the `.paket` directory and run paket.bootstrapper.exe
-5. When complete, a new executable `paket.exe` can be found in the same directory - run `paket install` which will install all dependencies required for MMALSharp.
-6. Change directory back to the root solution level `cd ..`
-7. Run `dotnet restore` which will configure the .NET Core projects.
-8. Within your new .NET Core solution, add the `MMALSharpCore`, `MMALSharpCore.Common` and `MMALSharpCore.FFmpeg` (optional) projects.
-9. You may now find within Visual Studio that there are missing references to `System.Object` and `System.Void` etc. This can usually be fixed by closing & reopening Visual Studio.
-10. Apply one of the examples to your `Program.cs` file in your new .NET Core app, adding any namespaces as required.
-11. Browse to the location of your new app in command prompt
-12. Run `dotnet restore` which will configure the .NET Core projects. 
-13. Run `dotnet publish -r linux-arm` - this will create a new directory called `publish` within the debug directory of your new application.
-14. Copy the contents of that folder over to your Raspberry Pi
-15. You should now have a self-contained application that can be ran on your Raspberry Pi.
+
+2. In the root of your newly created application, create a `NuGet.config` file as seen below:
+
+```
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <solution>
+    <add key="disableSourceControlIntegration" value="true" />
+  </solution>
+  <packageSources>
+    <!--To inherit the global NuGet package sources remove the <clear/> line below -->
+    <clear />
+
+    <add key="api.nuget.org" value="https://api.nuget.org/v3/index.json" />
+    <add key="mmalsharp" value="https://www.myget.org/F/mmalsharp/api/v3/index.json" />
+  </packageSources>
+</configuration>
+```
+
+3. Open your application's `.csproj` file and add the following (add another reference for `MMALSharp.FFmpeg` if you require this functionality). Change the version numbers to the latest found in the [MyGet gallery](https://www.myget.org/gallery/mmalsharp) for MMALSharp:
+
+```
+<ItemGroup>    
+    <PackageReference Include="Nito.AsyncEx" Version="5.0.0-pre-02" />    	
+    <PackageReference Include="MMALSharp" Version="0.3.0.87" />	
+</ItemGroup> 
+```
+
+4. In CMD run `dotnet restore` at the application root to import the MMALSharp NuGet package
+5. Apply one of the examples to your `Program.cs` file in your new .NET Core app, adding any namespaces as required.
+6. In CMD run `dotnet build` to build the application
+7. Run `dotnet publish -r linux-arm` - this will create a new directory called `publish` within the debug directory of your new application.
+8. Copy the contents of that folder over to your Raspberry Pi
+9. You should now have a self-contained application that can be ran on your Raspberry Pi. You will probably need to run `sudo chmod +x ./APPLICATIONNAME` to make it an executable file.
 
 
 ## Building from Source
 
-** These instructions apply to Mono 4.x - for .NET Core build instructions, please see above.**
-
 If you wish to build from source, follow the below steps:
 
 1. Clone the repository by running `git clone https://github.com/techyian/MMALSharp.git`
-2. Enter the `.paket` directory, and run `paket.bootstrapper.exe` - this will download an executable `paket.exe` within the same directory
-3. Run `paket.exe install` to download all NuGet packages required by MMALSharp.
-4. Open the solution in Visual Studio
-5. Build the `MMALSharp`, this will subsequently build `MMALSharp.Common` - if you require the FFmpeg helper methods, build the `MMALSharp.FFmpeg` project too. This will
-then output the relevant .dll files you need to reference in your application.
-
-
- 
+2. In CMD run `dotnet restore` and then `dotnet build`.
