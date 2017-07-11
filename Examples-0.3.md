@@ -329,34 +329,20 @@ This example will push all images processed by an image capture handler into a p
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
-
+    
     AsyncContext.Run(async () =>
-    {                
+    {
+        //This example will take an image every 10 seconds for 4 hours
         using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
-        using (var imgEncoder = new MMALImageEncoder(imgCaptureHandler))
-        using (var nullSink = new MMALNullSinkComponent())
         {
-            //Create our component pipeline.         
-            imgEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420, 90);
-                    
-            cam.Camera.StillPort.ConnectTo(imgEncoder);                    
-            cam.Camera.PreviewPort.ConnectTo(nullSink);
-            cam.ConfigureCameraSettings(); 
-
-            //Take images every 5 seconds for 1 minute
-            var tl = new Timelapse { Mode = TimelapseMode.Second, Timeout = DateTime.Now.AddMinutes(1), Value = 5 };
-            int interval = tl.Value * 1000;
-            while (DateTime.Now.CompareTo(tl.Timeout) < 0)
-	    {                
-                await cam.BeginProcessing(cam.Camera.StillPort, imgEncoder);
-                await Task.Delay(interval);
-            }  
+            var tl = new Timelapse { Mode = TimelapseMode.Second, Timeout = DateTime.Now.AddHours(4), Value = 10 };
+            await PiCamera.Cam.TakePictureTimelapse(imgCaptureHandler, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420, tl);
 
             //Process all images captured into a video at 2fps.
             imgCaptureHandler.ImagesToVideo("/home/pi/images/", 2);
         }
+    }); 
 
-    });
 
     cam.Cleanup();
 }
