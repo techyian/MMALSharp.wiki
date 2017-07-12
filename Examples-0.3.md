@@ -168,7 +168,7 @@ static void Main(string[] args)
         using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "avi"))        
         {    
             //Take video for 3 minutes.
-            await cam.TakeVideo(vidCaptureHandler);
+            await cam.TakeVideo(vidCaptureHandler, DateTime.Now.AddMinutes(3));
         }
 
     });
