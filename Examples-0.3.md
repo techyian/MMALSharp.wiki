@@ -10,6 +10,28 @@ MMALSharp is asynchronous in nature, preventing any blocking of the main thread 
 
 ### Simple JPEG capture
 
+**Helper mode**
+
+```
+static void Main(string[] args)
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    AsyncContext.Run(async () =>
+    {                
+        using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))        
+        {            
+            await cam.TakePicture(imgCaptureHandler, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420);
+        }
+    });
+
+    cam.Cleanup();
+}
+```
+
+
+**Manual mode**
+
 ```
 
 static void Main(string[] args)
@@ -53,7 +75,7 @@ static void Main(string[] args)
         using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
         {
             var tl = new Timelapse { Mode = TimelapseMode.Second, Timeout = DateTime.Now.AddHours(4), Value = 10 };
-            await PiCamera.Cam.TakePictureTimelapse(imgCaptureHandler, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420, tl);
+            await cam.TakePictureTimelapse(imgCaptureHandler, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420, tl);
         }
     }); 
 
@@ -75,7 +97,7 @@ static void Main(string[] args)
     {
         using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
         {
-            await PiCamera.Cam.TakePictureTimeout(imgCaptureHandler, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420, DateTime.Now.AddMinutes(1));
+            await cam.TakePictureTimeout(imgCaptureHandler, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420, DateTime.Now.AddMinutes(1));
         }
     });
 
@@ -132,6 +154,30 @@ static void Main(string[] args)
 ## Video recording
 
 ### Simple video recording
+
+**Helper mode**
+
+```
+//Self-contained method for recording H.264 video for a specified amount of time. Records at 30fps, 25Mb/s at the highest quality.
+static void Main(string[] args)
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    AsyncContext.Run(async () =>
+    {                
+        using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "avi"))        
+        {    
+            //Take video for 3 minutes.
+            await cam.TakeVideo(vidCaptureHandler);
+        }
+
+    });
+
+    cam.Cleanup();
+}
+```
+
+**Manual mode**
 
 ```
 
@@ -336,7 +382,7 @@ static void Main(string[] args)
         using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
         {
             var tl = new Timelapse { Mode = TimelapseMode.Second, Timeout = DateTime.Now.AddHours(4), Value = 10 };
-            await PiCamera.Cam.TakePictureTimelapse(imgCaptureHandler, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420, tl);
+            await cam.TakePictureTimelapse(imgCaptureHandler, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420, tl);
 
             //Process all images captured into a video at 2fps.
             imgCaptureHandler.ImagesToVideo("/home/pi/images/", 2);
