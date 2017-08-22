@@ -1,7 +1,6 @@
 # Installation
 
-MMALSharp has support for Mono 4.x, and experimental support for .NET Core 2.0 Preview (using .NET Standard 1.6). Installation differs between both runtimes, and the 
-source code is shared between both runtimes.
+MMALSharp has support for Mono 4.x, and experimental support for .NET Standard 1.3.
 
 ## Mono
 
@@ -9,9 +8,7 @@ Installation for Mono differs between the original Model A/B/B+/Zero boards and 
 
 ### Model A/B/B+/Zero
 
-The version of Mono currently available in the Raspbian repositories is 3.2.8 and isn't compatible with this library. Therefore, we need to do a few
-extra steps to get a compatible version installed. Luckily, member 'plugwash' from the Raspberry Pi forums has built a version of Mono and provided a
-repository from which we can install.
+The version of Mono currently available in the Raspbian repositories is 3.2.8 and isn't compatible with this library. Therefore, we need to do a few extra steps to get a compatible version installed. Luckily, member 'plugwash' from the Raspberry Pi forums has built a version of Mono and provided a repository from which we can install.
 
 In order to install the required version, please open a console window and follow the below steps:
 
@@ -35,10 +32,7 @@ sudo apt-get install mono-complete
 
 ### Continued
 
-Once Mono is installed, a build script is available in the MMALSharp repository which will download all required NuGet packages and then subsequently build the project
-for you and output a NuGet .pkg file which you can use in your application.
-
-**Pre-release builds are available from [Myget](https://www.myget.org/gallery/mmalsharp)**
+Once Mono is installed, you can either build the source code yourself (see the Building from Source section below), or grab the latest pre-release build from [Myget](https://www.myget.org/gallery/mmalsharp).
 
 ## .NET Core
 
