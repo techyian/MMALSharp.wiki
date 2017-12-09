@@ -467,3 +467,37 @@ static void Main(string[] args)
     cam.Cleanup();
 }
 ```
+
+## Quantization parameter
+
+The quantization parameter allows us to set a variable bitrate when recording in H.264 encoding. To enable this behavior, set the bitrate parameter to '0' and set the quality parameter to a value between 1-10. **Note:** this only applies to H.264, MJPEG makes use of both the quality **and** bitrate values.
+
+```
+
+static void Main(string[] args)
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    AsyncContext.Run(async () =>
+    {                
+        using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "avi"))
+        using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler, new MMAL_RATIONAL_T(25, 1), DateTime.Now.AddMinutes(3)))
+        using (var renderer = new MMALVideoRenderer())
+        {
+            //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. We make use of the quantization parameter (quality) to set a variable bitrate. The value 10 is the highest setting.
+            vidEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_H264, MMALEncoding.MMAL_ENCODING_I420, 10);
+
+            cam.Camera.VideoPort.ConnectTo(vidEncoder);
+            cam.Camera.PreviewPort.ConnectTo(renderer);
+            cam.ConfigureCameraSettings();
+                                      
+            //Take video for 3 minutes.
+            await cam.BeginProcessing(cam.Camera.VideoPort, vidEncoder);
+        }
+
+    });
+
+    cam.Cleanup();
+}
+
+```
