@@ -21,7 +21,7 @@ static void Main(string[] args)
     {                
         using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))        
         {            
-            await cam.TakePicture(imgCaptureHandler, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420);
+            await cam.TakePicture(imgCaptureHandler, MMALEncoding.JPEG, MMALEncoding.I420);
         }
     });
 
@@ -45,7 +45,7 @@ static void Main(string[] args)
         using (var nullSink = new MMALNullSinkComponent())
         {
             //Create our component pipeline.         
-            imgEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420, 90);
+            imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.I420, 90);
                     
             cam.Camera.StillPort.ConnectTo(imgEncoder);                    
             cam.Camera.PreviewPort.ConnectTo(nullSink);
@@ -75,7 +75,7 @@ static void Main(string[] args)
         using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
         {
             var tl = new Timelapse { Mode = TimelapseMode.Second, Timeout = DateTime.Now.AddHours(4), Value = 10 };
-            await cam.TakePictureTimelapse(imgCaptureHandler, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420, tl);
+            await cam.TakePictureTimelapse(imgCaptureHandler, MMALEncoding.JPEG, MMALEncoding.I420, tl);
         }
     }); 
 
@@ -97,7 +97,7 @@ static void Main(string[] args)
     {
         using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
         {
-            await cam.TakePictureTimeout(imgCaptureHandler, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420, DateTime.Now.AddMinutes(1));
+            await cam.TakePictureTimeout(imgCaptureHandler, MMALEncoding.JPEG, MMALEncoding.I420, DateTime.Now.AddMinutes(1));
         }
     });
 
@@ -121,7 +121,7 @@ static void Main(string[] args)
         using (var nullSink = new MMALNullSinkComponent())
         {
             //Create our component pipeline.         
-            imgEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420, 90);
+            imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.I420, 90);
                     
             cam.Camera.StillPort.ConnectTo(imgEncoder);                    
             cam.Camera.PreviewPort.ConnectTo(nullSink);
@@ -135,7 +135,7 @@ static void Main(string[] args)
         using (var nullSink = new MMALNullSinkComponent())
         {
             //Create our component pipeline.         
-            imgEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_BMP, MMALEncoding.MMAL_ENCODING_RGB32, 90);
+            imgEncoder.ConfigureOutputPort(0, MMALEncoding.BMP, MMALEncoding.RGB32, 90);
                              
             cam.Camera.StillPort.ConnectTo(imgEncoder);                    
             cam.Camera.PreviewPort.ConnectTo(nullSink);
@@ -192,7 +192,7 @@ static void Main(string[] args)
         using (var renderer = new MMALVideoRenderer())
         {
             //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25mb/s.
-            vidEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_H264, MMALEncoding.MMAL_ENCODING_I420, 0, 25000000);
+            vidEncoder.ConfigureOutputPort(0, MMALEncoding.H264, MMALEncoding.I420, 0, 25000000);
 
             cam.Camera.VideoPort.ConnectTo(vidEncoder);
             cam.Camera.PreviewPort.ConnectTo(renderer);
@@ -227,7 +227,7 @@ static void Main(string[] args)
         using (var renderer = new MMALVideoRenderer())
         {
             //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25mb/s.
-            vidEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_H264, MMALEncoding.MMAL_ENCODING_I420, 0, 25000000);
+            vidEncoder.ConfigureOutputPort(0, MMALEncoding.H264, MMALEncoding.I420, 0, 25000000);
 
             cam.Camera.VideoPort.ConnectTo(vidEncoder);
             cam.Camera.PreviewPort.ConnectTo(renderer);
@@ -259,7 +259,7 @@ static void Main(string[] args)
         using (var renderer = new MMALVideoRenderer())
         {
             //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25mb/s.
-            vidEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_H264, MMALEncoding.MMAL_ENCODING_I420, 0, 25000000);
+            vidEncoder.ConfigureOutputPort(0, MMALEncoding.H264, MMALEncoding.I420, 0, 25000000);
 
             cam.Camera.VideoPort.ConnectTo(vidEncoder);
             cam.Camera.PreviewPort.ConnectTo(renderer);
@@ -274,7 +274,7 @@ static void Main(string[] args)
         using (var renderer = new MMALVideoRenderer())
         {
             //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25mb/s at the highest quality setting for MJPEG (90).
-            vidEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_MJPEG, MMALEncoding.MMAL_ENCODING_I420, 90, 25000000);
+            vidEncoder.ConfigureOutputPort(0, MMALEncoding.MJPEG, MMALEncoding.I420, 90, 25000000);
 
             cam.Camera.VideoPort.ConnectTo(vidEncoder);
             cam.Camera.PreviewPort.ConnectTo(renderer);
@@ -315,7 +315,7 @@ static void Main(string[] args)
         using (var renderer = new MMALVideoRenderer())
         {
             //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25mb/s at the highest quality setting (10).
-            vidEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_H264, MMALEncoding.MMAL_ENCODING_I420, 0, 25000000);
+            vidEncoder.ConfigureOutputPort(0, MMALEncoding.H264, MMALEncoding.I420, 0, 25000000);
 
             cam.Camera.VideoPort.ConnectTo(vidEncoder);
             cam.Camera.PreviewPort.ConnectTo(renderer);
@@ -348,7 +348,7 @@ static void Main(string[] args)
         using (var vidEncoder = new MMALVideoEncoder(ffCaptureHandler, new MMAL_RATIONAL_T(25, 1), DateTime.Now.AddMinutes(3)))
         using (var renderer = new MMALVideoRenderer())
         {
-            vidEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_H264, MMALEncoding.MMAL_ENCODING_I420, 0, 25000000);
+            vidEncoder.ConfigureOutputPort(0, MMALEncoding.H264, MMALEncoding.I420, 0, 25000000);
 
             cam.Camera.VideoPort.ConnectTo(vidEncoder);
             cam.Camera.PreviewPort.ConnectTo(renderer);
@@ -382,7 +382,7 @@ static void Main(string[] args)
         using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
         {
             var tl = new Timelapse { Mode = TimelapseMode.Second, Timeout = DateTime.Now.AddHours(4), Value = 10 };
-            await cam.TakePictureTimelapse(imgCaptureHandler, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420, tl);
+            await cam.TakePictureTimelapse(imgCaptureHandler, MMALEncoding.JPEG, MMALEncoding.I420, tl);
 
             //Process all images captured into a video at 2fps.
             imgCaptureHandler.ImagesToVideo("/home/pi/images/", 2);
@@ -412,10 +412,10 @@ static void Main(string[] args)
         using (var nullSink = new MMALNullSinkComponent())
         {
             //Create our component pipeline.         
-            resizer.ConfigureInputPort(MMALEncoding.MMAL_ENCODING_OPAQUE, MMALEncoding.MMAL_ENCODING_I420, cam.Camera.StillPort);
-            resizer.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_I420, MMALEncoding.MMAL_ENCODING_I420, 0);
+            resizer.ConfigureInputPort(MMALEncoding.OPAQUE, MMALEncoding.I420, cam.Camera.StillPort);
+            resizer.ConfigureOutputPort(0, MMALEncoding.I420, MMALEncoding.I420, 0);
             
-            imgEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_JPEG, MMALEncoding.MMAL_ENCODING_I420, 90);
+            imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.I420, 90);
                     
             cam.Camera.StillPort.ConnectTo(resizer);                    
             resizer.Outputs[0].ConnectTo(imgEncoder);
@@ -448,11 +448,11 @@ static void Main(string[] args)
         using (var renderer = new MMALVideoRenderer())
         {
             //Create our component pipeline.         
-            splitter.ConfigureInputPort(MMALEncoding.MMAL_ENCODING_I420, MMALEncoding.MMAL_ENCODING_I420, cam.Camera.VideoPort);
-            splitter.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_OPAQUE, MMALEncoding.MMAL_ENCODING_I420, 0);
+            splitter.ConfigureInputPort(MMALEncoding.I420, MMALEncoding.I420, cam.Camera.VideoPort);
+            splitter.ConfigureOutputPort(0, MMALEncoding.OPAQUE, MMALEncoding.I420, 0);
             
-            vidEncoder.ConfigureInputPort(MMALEncoding.MMAL_ENCODING_OPAQUE, MMALEncoding.MMAL_ENCODING_I420, splitter.Outputs[0]);
-            vidEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_H264, MMALEncoding.MMAL_ENCODING_I420, 0, 25000000);
+            vidEncoder.ConfigureInputPort(MMALEncoding.OPAQUE, MMALEncoding.I420, splitter.Outputs[0]);
+            vidEncoder.ConfigureOutputPort(0, MMALEncoding.H264, MMALEncoding.I420, 0, 25000000);
                     
             cam.Camera.VideoPort.ConnectTo(splitter);
             splitter.Outputs[0].ConnectTo(vidEncoder);
@@ -485,7 +485,7 @@ static void Main(string[] args)
         using (var renderer = new MMALVideoRenderer())
         {
             //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. We make use of the quantization parameter (quality) to set a variable bitrate. The value 10 is the highest setting.
-            vidEncoder.ConfigureOutputPort(0, MMALEncoding.MMAL_ENCODING_H264, MMALEncoding.MMAL_ENCODING_I420, 10);
+            vidEncoder.ConfigureOutputPort(0, MMALEncoding.H264, MMALEncoding.I420, 10);
 
             cam.Camera.VideoPort.ConnectTo(vidEncoder);
             cam.Camera.PreviewPort.ConnectTo(renderer);
