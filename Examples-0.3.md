@@ -501,3 +501,40 @@ static void Main(string[] args)
 }
 
 ```
+
+## Print pipeline
+
+Version 0.3 brings the ability to print out the current component pipeline you have configured - this can be useful when using many components and encoders (such as the splitter). 
+
+Calling the `PrintPipeline()` method on the `MMALCamera` instance will print your current pipeline to the console window.
+
+```
+
+static void Main(string[] args)
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    AsyncContext.Run(async () =>
+    {                
+        using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+        using (var imgEncoder = new MMALImageEncoder(imgCaptureHandler))
+        using (var nullSink = new MMALNullSinkComponent())
+        {
+            //Create our component pipeline.         
+            imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.I420, 90);
+                    
+            cam.Camera.StillPort.ConnectTo(imgEncoder);                    
+            cam.Camera.PreviewPort.ConnectTo(nullSink);
+            cam.ConfigureCameraSettings();
+
+            cam.PrintPipeline();
+                    
+            await cam.BeginProcessing(cam.Camera.StillPort, imgEncoder);
+        }
+
+    });
+
+    cam.Cleanup();
+}
+
+```
