@@ -1,6 +1,6 @@
 # Installation
 
-MMALSharp has support for Mono 4.x, and experimental support for .NET Standard 1.3.
+MMALSharp has support for Mono 4.x, and experimental support for .NET Standard 2.0.
 
 ## Mono
 
