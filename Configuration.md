@@ -12,7 +12,7 @@ If further debugging is required, you can enable the native MMAL debugging logs 
 1. In the /boot/config.txt file, add the following: `start_debug=1`
 2. Prior to running MMALSharp, run `export VC_LOGLEVEL=mmal:trace`
 3. Capture image using MMALSharp
-4. Run `sudo vcdbg log msg` and `sudo vcdbg log assert
+4. Run `sudo vcdbg log msg` and `sudo vcdbg log assert`
 
 ## Resolution
 
