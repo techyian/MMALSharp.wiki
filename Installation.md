@@ -4,31 +4,7 @@ MMALSharp has support for Mono 4.x, and experimental support for .NET Standard 2
 
 ## Mono
 
-Installation for Mono differs between the original Model A/B/B+/Zero boards and the newer Pi Model B 2/3 boards running the ARMV7/8 chipsets.
-
-### Model A/B/B+/Zero
-
-The version of Mono currently available in the Raspbian repositories is 3.2.8 and isn't compatible with this library. Therefore, we need to do a few extra steps to get a compatible version installed. Luckily, member 'plugwash' from the Raspberry Pi forums has built a version of Mono and provided a repository from which we can install.
-
-In order to install the required version, please open a console window and follow the below steps:
-
-1. Run `sudo nano /etc/apt/sources.list`
-2. On a new line, enter `deb http://plugwash.raspbian.org/mono4 wheezy-mono4 main`
-3. Run `sudo apt-get update && sudo apt-get upgrade`
-4. Run `sudo apt-get install mono-complete`
-
-Once completed, if you run `mono --version` from your command window, you should see the mono version 4.0.2 returned.
-
-### Model B 2/3
-
-Using a later model of the Raspberry Pi allows you to install the latest Mono version from the Mono repositories without issue. To do so, please follow the below steps:
-
-```
-sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-keys 3FA7E0328081BFF6A14DA29AA6A19B38D3D831EF
-echo "deb http://download.mono-project.com/repo/debian wheezy main" | sudo tee /etc/apt/sources.list.d/mono-xamarin.list
-sudo apt-get update && sudo apt-get upgrade
-sudo apt-get install mono-complete
-```
+Please visit the mono [website](http://www.mono-project.com/download/#download-lin-raspbian) for instructions on how to install the latest version on your Raspberry Pi. This applies to all model of Pi.
 
 ### Continued
 
