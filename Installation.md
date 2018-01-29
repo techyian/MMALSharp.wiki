@@ -60,4 +60,6 @@ Once Mono is installed, you can either build the source code yourself (see the B
 If you wish to build from source, follow the below steps:
 
 1. Clone the repository by running `git clone https://github.com/techyian/MMALSharp.git`
-2. In CMD run `dotnet restore` and then `dotnet build`.
+2. Open the solution in Visual Studio
+3. Restore NuGet packages & build the solution
+3a. If you have the .NET Core SDK installed you can also make use of the `dotnet restore` and `dotnet build` commands to build the solution.
