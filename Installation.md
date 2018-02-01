@@ -6,7 +6,7 @@ MMALSharp has support for Mono 4.x, and experimental support for .NET Standard 2
 
 Please visit the mono [website](http://www.mono-project.com/download/#download-lin-raspbian) for instructions on how to install the latest version on your Raspberry Pi. 
 
-**For ARM6 version of the Pi (A models, B models, Zero)**, there are some extra steps we must take. Firstly, we need to add a reference to a repository made by Raspberry Pi member "Plugwash" which will give us Mono version 4.0.2:
+**For ARM6 versions of the Pi (A models, B models, Zero)**, there are some extra steps we must take. Firstly, we need to add a reference to a repository made by Raspberry Pi member "Plugwash" which will give us Mono version 4.0.2:
 
 Please open a console window and follow the below steps:
 
