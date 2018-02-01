@@ -10,10 +10,10 @@ Please visit the mono [website](http://www.mono-project.com/download/#download-l
 
 Please open a console window and follow the below steps:
 
-Run `sudo nano /etc/apt/sources.list`
-On a new line, enter `deb http://plugwash.raspbian.org/mono4 wheezy-mono4 main`
-Run `sudo apt-get update && sudo apt-get upgrade`
-Run `sudo apt-get install mono-complete`
+1) Run `sudo nano /etc/apt/sources.list`
+2) On a new line, enter `deb http://plugwash.raspbian.org/mono4 wheezy-mono4 main`
+3) Run `sudo apt-get update && sudo apt-get upgrade`
+4) Run `sudo apt-get install mono-complete`
 
 Following install, if you run `mono --version` at the terminal, you should see version 4.0.2 returned.
 
