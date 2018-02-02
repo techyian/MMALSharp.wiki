@@ -8,7 +8,7 @@ MMALSharp has support for Mono 4.x, and experimental support for .NET Standard 2
 
 The easiest method for older Pi devices is to install Raspbian Stretch which has Mono 4.6.2 in the repositories allowing you to do a `sudo apt-get install mono-complete` straight out of the box.
 
-### ARM7
+### ARM7/8 (Pi 2 & 3)
 
 Please visit the mono [website](http://www.mono-project.com/download/#download-lin-raspbian) for instructions on how to install the latest version on your Raspberry Pi. 
 
