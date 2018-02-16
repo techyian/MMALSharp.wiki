@@ -611,3 +611,70 @@ static void Main(string[] args)
 }
 
 ```
+
+## Encode/Decode from FileStream
+
+
+### Image encode/decode
+
+MMALSharp provides the ability to encode/decode images fed from FileStreams. It supports GIF, BMP, JPEG and PNG file formats, and decoding must be carried out to the following:
+
++ JPEG -> YUV420/422
++ GIF -> RGB565
++ BMP/PNG -> RGBA
+
+**Encode**
+
+```
+
+static void Main(string[] args)
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    AsyncContext.Run(async () =>
+    {                                
+        using (var stream = File.OpenRead("/home/pi/raw_jpeg_decode.raw"))
+        using (var imgCaptureHandler = new TransformStreamCaptureHandler(stream, "/home/pi/images/", "raw"))                
+        using (var imgEncoder = new MMALImageFileEncoder(imgCaptureHandler))
+        {
+            //Create our component pipeline.
+            imgEncoder.ConfigureInputPort(MMALEncoding.I420, null, 2592, 1944);
+            imgEncoder.ConfigureOutputPort(MMALEncoding.BMP, MMALEncoding.I420, 90, zeroCopy: true);
+    
+            await imgEncoder.Convert();
+            Console.WriteLine("Finished");
+        }
+    });
+
+    cam.Cleanup();
+}
+
+```
+
+**Decode**
+
+```
+
+static void Main(string[] args)
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    AsyncContext.Run(async () =>
+    {                                
+        using (var stream = File.OpenRead("/home/pi/test.jpg"))
+        using (var imgCaptureHandler = new TransformStreamCaptureHandler(stream, "/home/pi/images/", "raw"))                
+        using (var imgDecoder = new MMALImageFileDecoder(imgCaptureHandler))
+        {
+            //Create our component pipeline.
+            imgDecoder.ConfigureInputPort(MMALEncoding.JPEG, null);
+            imgDecoder.ConfigureOutputPort(MMALEncoding.I420, null, 90, zeroCopy: true);
+    
+            await imgDecoder.Convert();
+            Console.WriteLine("Finished");
+        }
+    });
+
+    cam.Cleanup();
+}
+
+```
