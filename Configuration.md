@@ -14,6 +14,10 @@ If further debugging is required, you can enable the native MMAL debugging logs 
 3. Capture image using MMALSharp
 4. Run `sudo vcdbg log msg` and `sudo vcdbg log assert`
 
+## Logging
+
+MMALSharp uses the NLog library to provide logging. When using MMALSharp, it will print logs to the console window and also to a physical log file. By default, the log file is saved to the directory that your application is running from. If you wish to change the log location, you can do this by changing the value of `MMALLog.LogLocation`.
+
 ## Resolution
 
 Changes the resolution of outputted images.
