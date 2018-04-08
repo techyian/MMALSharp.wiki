@@ -242,7 +242,7 @@ static void Main(string[] args)
     AsyncContext.Run(async () =>
     {                
         using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "avi"))
-        using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler, new Split { Mode = TimelapseMode.Second, Value = 30 }))
+        using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler, null, new Split { Mode = TimelapseMode.Second, Value = 30 }))
         using (var renderer = new MMALVideoRenderer())
         {
             cam.ConfigureCameraSettings();
