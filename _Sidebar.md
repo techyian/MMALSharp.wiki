@@ -9,7 +9,7 @@
 
 ## Configuration
 
-[Configuration v0.2 onwards](https://github.com/techyian/MMALSharp/wiki/Configuration)  
+[Configuration v0.3 onwards](https://github.com/techyian/MMALSharp/wiki/Configuration)  
 
 ## Examples
   
