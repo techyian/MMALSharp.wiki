@@ -54,7 +54,7 @@ static void Main(string[] args)
             
             //Camera warm up time
             await Task.Delay(2000);        
-            await cam.BeginProcessing(cam.Camera.StillPort);
+            await cam.ProcessAsync(cam.Camera.StillPort);
         }
 
     });
@@ -77,7 +77,8 @@ static void Main(string[] args)
         //This example will take an image every 10 seconds for 4 hours
         using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
         {
-            var tl = new Timelapse { Mode = TimelapseMode.Second, Timeout = DateTime.Now.AddHours(4), Value = 10 };
+            var cts = new CancellationTokenSource(TimeSpan.FromHours(4));
+            var tl = new Timelapse { Mode = TimelapseMode.Second, CancellationToken = cts.Token, Value = 10 };
             await cam.TakePictureTimelapse(imgCaptureHandler, MMALEncoding.JPEG, MMALEncoding.I420, tl);
         }
     }); 
@@ -100,7 +101,8 @@ static void Main(string[] args)
     {
         using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
         {
-            await cam.TakePictureTimeout(imgCaptureHandler, MMALEncoding.JPEG, MMALEncoding.I420, DateTime.Now.AddMinutes(1));
+            var cts = new CancellationTokenSource(TimeSpan.FromHours(4));
+            await cam.TakePictureTimeout(imgCaptureHandler, MMALEncoding.JPEG, MMALEncoding.I420, cts.Token);
         }
     });
 
@@ -134,7 +136,7 @@ static void Main(string[] args)
             //Camera warm up time
             await Task.Delay(2000);
 
-            await cam.BeginProcessing(cam.Camera.StillPort);
+            await cam.ProcessAsync(cam.Camera.StillPort);
         }
 
         using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "bmp"))
@@ -151,7 +153,7 @@ static void Main(string[] args)
             //Camera warm up time
             await Task.Delay(2000);
 
-            await cam.BeginProcessing(cam.Camera.StillPort);
+            await cam.ProcessAsync(cam.Camera.StillPort);
         }
 
     });
@@ -177,8 +179,9 @@ static void Main(string[] args)
     {                
         using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "avi"))        
         {    
+            var cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
             //Take video for 3 minutes.
-            await cam.TakeVideo(vidCaptureHandler, DateTime.Now.AddMinutes(3));
+            await cam.TakeVideo(vidCaptureHandler, cts.Token);
         }
 
     });
@@ -198,7 +201,7 @@ static void Main(string[] args)
     AsyncContext.Run(async () =>
     {                
         using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "avi"))
-        using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler, new MMAL_RATIONAL_T(25, 1), DateTime.Now.AddMinutes(3)))
+        using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler))
         using (var renderer = new MMALVideoRenderer())
         {
             cam.ConfigureCameraSettings();
@@ -211,9 +214,11 @@ static void Main(string[] args)
                                                   
             //Camera warm up time
             await Task.Delay(2000);
+            
+            var cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
 
             //Take video for 3 minutes.
-            await cam.BeginProcessing(cam.Camera.VideoPort);
+            await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
         }
 
     });
@@ -237,7 +242,7 @@ static void Main(string[] args)
     AsyncContext.Run(async () =>
     {                
         using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "avi"))
-        using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler, new MMAL_RATIONAL_T(25, 1), DateTime.Now.AddMinutes(1), new Split { Mode = TimelapseMode.Second, Value = 30 }))
+        using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler, new Split { Mode = TimelapseMode.Second, Value = 30 }))
         using (var renderer = new MMALVideoRenderer())
         {
             cam.ConfigureCameraSettings();
@@ -252,8 +257,10 @@ static void Main(string[] args)
             //Camera warm up time
             await Task.Delay(2000);
 
+            var cts = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+
             //Record video for 1 minute, using segmented video record to split into multiple files every 30 seconds.
-            await cam.BeginProcessing(cam.Camera.VideoPort);
+            await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
         }
 
     });
@@ -274,7 +281,7 @@ static void Main(string[] args)
     AsyncContext.Run(async () =>
     {                
         using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "avi"))
-        using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler, new MMAL_RATIONAL_T(25, 1), DateTime.Now.AddMinutes(3)))
+        using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler))
         using (var renderer = new MMALVideoRenderer())
         {
             cam.ConfigureCameraSettings();   
@@ -287,13 +294,15 @@ static void Main(string[] args)
             
             //Camera warm up time
             await Task.Delay(2000);                   
+
+            var cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
                    
             //Take video for 3 minutes.
-            await cam.BeginProcessing(cam.Camera.VideoPort);
+            await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
         }
 
         using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "mjpeg"))
-        using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler, new MMAL_RATIONAL_T(25, 1), DateTime.Now.AddMinutes(3)))
+        using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler))
         using (var renderer = new MMALVideoRenderer())
         {
             cam.ConfigureCameraSettings();   
@@ -306,12 +315,12 @@ static void Main(string[] args)
                                         
             //Camera warm up time
             await Task.Delay(2000); 
+
+            var cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
           
             //Take video for 3 minutes.
-            await cam.BeginProcessing(cam.Camera.VideoPort);
+            await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
         }
-
-
     });
 
     cam.Cleanup();
@@ -338,7 +347,7 @@ static void Main(string[] args)
     {            
         //An RTMP server needs to be listening on the address specified in the capture handler. I have used the Nginx RTMP module for testing.    
         using (var ffCaptureHandler = FFmpegCaptureHandler.RTMPStreamer("mystream", "rtmp://192.168.1.91:6767/live"))
-        using (var vidEncoder = new MMALVideoEncoder(ffCaptureHandler, new MMAL_RATIONAL_T(25, 1), DateTime.Now.AddMinutes(3)))
+        using (var vidEncoder = new MMALVideoEncoder(ffCaptureHandler))
         using (var renderer = new MMALVideoRenderer())
         {
             cam.ConfigureCameraSettings(); 
@@ -351,9 +360,11 @@ static void Main(string[] args)
                                     
             //Camera warm up time
             await Task.Delay(2000);
+
+            var cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
               
             //Take video for 3 minutes.
-            await cam.BeginProcessing(cam.Camera.VideoPort);
+            await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
         }
 
     });
@@ -376,7 +387,7 @@ static void Main(string[] args)
     AsyncContext.Run(async () =>
     {        
         using (var ffCaptureHandler = FFmpegCaptureHandler.RawVideoToAvi("/home/pi/videos/", "testing1234"))
-        using (var vidEncoder = new MMALVideoEncoder(ffCaptureHandler, new MMAL_RATIONAL_T(25, 1), DateTime.Now.AddMinutes(3)))
+        using (var vidEncoder = new MMALVideoEncoder(ffCaptureHandler))
         using (var renderer = new MMALVideoRenderer())
         {
             cam.ConfigureCameraSettings(); 
@@ -388,9 +399,11 @@ static void Main(string[] args)
                               
             //Camera warm up time
             await Task.Delay(2000);
+
+            var cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
                     
             //Take video for 3 minutes.
-            await cam.BeginProcessing(cam.Camera.VideoPort);
+            await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
         }
 
     });
@@ -416,14 +429,15 @@ static void Main(string[] args)
         //This example will take an image every 10 seconds for 4 hours
         using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
         {
-            var tl = new Timelapse { Mode = TimelapseMode.Second, Timeout = DateTime.Now.AddHours(4), Value = 10 };
+            var cts = new CancellationTokenSource(TimeSpan.FromHours(4));
+
+            var tl = new Timelapse { Mode = TimelapseMode.Second, CancellationToken = cts.Token, Value = 10 };
             await cam.TakePictureTimelapse(imgCaptureHandler, MMALEncoding.JPEG, MMALEncoding.I420, tl);
 
             //Process all images captured into a video at 2fps.
             imgCaptureHandler.ImagesToVideo("/home/pi/images/", 2);
         }
     }); 
-
 
     cam.Cleanup();
 }
@@ -461,7 +475,7 @@ static void Main(string[] args)
             //Camera warm up time
             await Task.Delay(2000);
   
-            await cam.BeginProcessing(cam.Camera.StillPort);
+            await cam.ProcessAsync(cam.Camera.StillPort);
         }
 
     });
@@ -486,10 +500,10 @@ static void Main(string[] args)
         using (var handler3 = new VideoStreamCaptureHandler("/home/pi/video/", "avi"))
         using (var handler4 = new VideoStreamCaptureHandler("/home/pi/video/", "avi"))
         using (var splitter = new MMALSplitterComponent(null))
-        using (var vidEncoder = new MMALVideoEncoder(handler, new MMAL_RATIONAL_T(30, 1), DateTime.Now.AddSeconds(10)))
-        using (var vidEncoder2 = new MMALVideoEncoder(handler2, new MMAL_RATIONAL_T(30, 1), DateTime.Now.AddSeconds(15)))
-        using (var vidEncoder3 = new MMALVideoEncoder(handler3, new MMAL_RATIONAL_T(30, 1), DateTime.Now.AddSeconds(10)))
-        using (var vidEncoder4 = new MMALVideoEncoder(handler4, new MMAL_RATIONAL_T(30, 1), DateTime.Now.AddSeconds(10)))
+        using (var vidEncoder = new MMALVideoEncoder(handler, DateTime.Now.AddSeconds(10)))
+        using (var vidEncoder2 = new MMALVideoEncoder(handler2, DateTime.Now.AddSeconds(15)))
+        using (var vidEncoder3 = new MMALVideoEncoder(handler3, DateTime.Now.AddSeconds(10)))
+        using (var vidEncoder4 = new MMALVideoEncoder(handler4, DateTime.Now.AddSeconds(10)))
         using (var renderer = new MMALVideoRenderer())
         {
             cam.ConfigureCameraSettings();
@@ -524,7 +538,7 @@ static void Main(string[] args)
             //Camera warm up time
             await Task.Delay(2000);
 
-            await cam.BeginProcessing(cam.Camera.VideoPort);
+            await cam.ProcessAsync(cam.Camera.VideoPort);
         }
 
     });
@@ -546,7 +560,7 @@ static void Main(string[] args)
     AsyncContext.Run(async () =>
     {                
         using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "avi"))
-        using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler, new MMAL_RATIONAL_T(25, 1), DateTime.Now.AddMinutes(3)))
+        using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler))
         using (var renderer = new MMALVideoRenderer())
         {
             cam.ConfigureCameraSettings();
@@ -559,9 +573,11 @@ static void Main(string[] args)
                        
             //Camera warm up time
             await Task.Delay(2000);                 
+
+            var cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
                      
             //Take video for 3 minutes.
-            await cam.BeginProcessing(cam.Camera.VideoPort);
+            await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
         }
 
     });
@@ -602,7 +618,7 @@ static void Main(string[] args)
             //Camera warm up time
             await Task.Delay(2000);  
                     
-            await cam.BeginProcessing(cam.Camera.StillPort);
+            await cam.ProcessAsync(cam.Camera.StillPort);
         }
 
     });
