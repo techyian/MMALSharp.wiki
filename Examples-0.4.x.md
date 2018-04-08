@@ -64,6 +64,27 @@ static void Main(string[] args)
 
 ```
 
+### Raw image capture from camera (no encoder - see RaspiStillYUV). Uses the YUV420 pixel format directly from the camera.
+
+**Helper mode**
+
+```
+static void Main(string[] args)
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    AsyncContext.Run(async () =>
+    {                
+        using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "raw"))        
+        {            
+            await cam.TakeRawPicture(imgCaptureHandler);
+        }
+    });
+
+    cam.Cleanup();
+}
+```
+
 ### Timelapse mode
 
 ```
