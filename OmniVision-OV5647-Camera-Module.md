@@ -1,5 +1,3 @@
-# OmniVision OV5647 camera module
-
 The OmniVision OV5647 was the first official camera module released for the Raspberry Pi back in 2013. It features a fixed focus 5 megapixel CMOS sensor that provides a maximum 2592x1944 resolution and connects to the Raspberry Pi via the CSI2 bus using a ribbon cable.
 
 ![The OmniVision OV5647 is commonly referred to as the SUNNY module after the manufacturers of the sensor itself - Sunny Optics.](https://cdn.sparkfun.com//assets/parts/8/2/7/8/11868-03a.jpg)
