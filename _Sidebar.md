@@ -6,7 +6,7 @@
 
 ## General
 
-[Home](https://github.com/techyian/MMALSharp/wiki)  
+[Introduction](https://github.com/techyian/MMALSharp/wiki)  
   
 [What is MMAL?](https://github.com/techyian/MMALSharp/wiki/What-is-MMAL%3F)  
   
