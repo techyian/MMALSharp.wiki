@@ -2,7 +2,7 @@ The OmniVision OV5647 was the first official camera module released for the Rasp
 
 ![The OmniVision OV5647 is commonly referred to as the SUNNY module after the manufacturers of the sensor itself - Sunny Optics.](https://cdn.sparkfun.com//assets/parts/8/2/7/8/11868-03a.jpg)
 
-* Image courtesy of Raspberry Pi Foundation *
+*Image courtesy of Raspberry Pi Foundation*
 
 Essentially a mobile phone camera, the OV5647 is capable of recording 1080p video at 30 fps, but also 720p60 and 640x480 between 60 and 90 fps. 
 
