@@ -6,19 +6,19 @@
 
 [Install guide](https://github.com/techyian/MMALSharp/wiki/Setting-up-the-Raspberry-Pi-camera-module)
 
-## General
+## MMAL
+
+[What is MMAL?](https://github.com/techyian/MMALSharp/wiki/What-is-MMAL%3F)  
+
+## MMALSharp
 
 [Introduction](https://github.com/techyian/MMALSharp/wiki)  
-  
-[What is MMAL?](https://github.com/techyian/MMALSharp/wiki/What-is-MMAL%3F)  
-  
+    
 [Installation](https://github.com/techyian/MMALSharp/wiki/Installation)  
-
-## Configuration
 
 [Configuration v0.3 onwards](https://github.com/techyian/MMALSharp/wiki/Configuration)  
 
-## Examples
+### Examples
   
 [Examples 0.3.x](https://github.com/techyian/MMALSharp/wiki/Examples-0.3)  
 
