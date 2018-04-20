@@ -2,6 +2,8 @@ The Sony IMX219 is the latest official camera module announced by the Raspberry 
 
 ![The 8 megapixel Sony IMX219 camera module is the 2nd official camera to be announced by the Raspberry Pi Foundation in 2016.](https://www.raspberrypi.org/magpi/wp-content/uploads/2016/04/camera_module_9.jpg)
 
+*Image courtesy of Raspberry Pi Foundation*
+
 The IMX219 is capable of video recording at 1080p30 but can also output 720p between 40 - 90 fps (120 fps if overclocked) and 640x480 between 40 - 90 fps (again, capable of 120 fps if overclocked).
 
 A full breakdown of the resolutions supported by this camera module can be seen below:
