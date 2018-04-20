@@ -2,9 +2,9 @@
 
 Connecting a camera module to the Raspberry Pi is done via a 15-way CSI2 (Camera Serial Interface) ribbon cable which connects to the CSI2 bus found just in front of the Ethernet port. 
 
-![The Raspberry Pi camera module connects to the CSI2 bus.](https://cdn-shop.adafruit.com/medium/1367_med.jpg)
+![The Raspberry Pi camera module connects to the CSI2 bus.](https://cdn.shopify.com/s/files/1/0176/3274/files/raspberry_pi_camera3_large.JPG?443)
 
-*Image courtesy of Adafruit*
+*Image courtesy of The Pi Hut*
 
 You can see from the image above that the exposed pins on the ribbon cable are facing away from the Ethernet port. CSI ribbons usually have a blue strip on the opposite side to the pins - to clarify, the blue strip faces the Ethernet port. Your camera module will not work if you install the ribbon cable the wrong way round.
 
