@@ -4,6 +4,8 @@
 
 [Sony IMX219](https://github.com/techyian/MMALSharp/wiki/Sony-IMX219-Camera-Module)
 
+[Install guide](https://github.com/techyian/MMALSharp/wiki/Setting-up-the-Raspberry-Pi-camera-module)
+
 ## General
 
 [Introduction](https://github.com/techyian/MMALSharp/wiki)  
