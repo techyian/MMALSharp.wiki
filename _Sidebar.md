@@ -10,6 +10,8 @@
 
 [What is MMAL?](https://github.com/techyian/MMALSharp/wiki/What-is-MMAL%3F)  
 
+[Colour Models](https://github.com/techyian/MMALSharp/wiki/Colour-Models)
+
 ## MMALSharp
 
 [Introduction](https://github.com/techyian/MMALSharp/wiki)  
