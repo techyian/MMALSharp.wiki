@@ -24,12 +24,9 @@ Changes the resolution of outputted images. The camera module has a pre-defined 
 
 ### Image Resolution
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.StillResolution</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>Resolution.As5MPixel</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.StillResolution</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>Resolution.As5MPixel</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>Resolution.As8MPixel</tt>, <tt>Resolution.As7MPixel</tt>,
@@ -39,23 +36,18 @@ Changes the resolution of outputted images. The camera module has a pre-defined 
                 <tt>Resolution.As03MPixel</tt>, <tt>Resolution.As720p</tt>,
                 <tt>Resolution.As1080p</tt>, <tt>Resolution.As1440p</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.StillResolution = new Resolution(640, 480);</pre>
             <pre>MMALCameraConfig.StillResolution = Resolution.As5MPixel;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ### Video Resolution 
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.VideoResolution</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>Resolution.As1080p</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.VideoResolution</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>Resolution.As1080p</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>Resolution.As8MPixel</tt>, <tt>Resolution.As7MPixel</tt>,
@@ -65,158 +57,123 @@ Changes the resolution of outputted images. The camera module has a pre-defined 
                 <tt>Resolution.As03MPixel</tt>, <tt>Resolution.As720p</tt>,
                 <tt>Resolution.As1080p</tt>, <tt>Resolution.As1440p</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.VideoResolution = new Resolution(640, 480);</pre>
             <pre>MMALCameraConfig.VideoResolution = Resolution.As1080p;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Sharpness
 
 Changes the Sharpness of an image.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.Sharpness</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>0 (auto)</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.Sharpness</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>0 (auto)</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>0 - 100</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.Sharpness = 50;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Contrast
 
 Changes the Contrast of an image.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.Contrast</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>0 (auto)</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.Contrast</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>0 (auto)</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>0 - 100</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.Contrast = 50;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Brightness
 
 Changes the Brightness of an image.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.Brightness</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>50</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.Brightness</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>50</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>0 - 100</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.Brightness = 70;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Saturation
 
 Changes the Saturation of an image.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.Saturation</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>0 (auto)</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.Saturation</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>0 (auto)</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>0 - 100</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.Saturation = 50;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## ISO
 
 Changes the ISO setting used by the sensor. Relates to the amount of time the sensor is exposed to light. A lower value means 
 the sensor will be exposed for longer. The Shutter Speed will automatically adjust based on the ISO value committed.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ISO</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>0 (auto)</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ISO</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>0 (auto)</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>0 (auto) or 100 - 800</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.ISO = 100;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Exposure Compensation
 
 Change the Exposure Compensation of the sensor - doing so will produce a lighter/darker image beyond the recommended exposure.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ExposureCompensation</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>0</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ExposureCompensation</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>0</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>-10 - 10</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.ExposureCompensation = 10;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Exposure Mode
 
 Configure the Exposure Mode used by the sensor.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ExposureCompensation</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>MMAL_PARAM_EXPOSUREMODE_T.MMAL_PARAM_EXPOSUREMODE_AUTO</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ExposureCompensation</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>MMAL_PARAM_EXPOSUREMODE_T.MMAL_PARAM_EXPOSUREMODE_AUTO</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <pre>
@@ -234,24 +191,19 @@ MMAL_PARAM_EXPOSUREMODE_ANTISHAKE, // antishake: antishake mode
 MMAL_PARAM_EXPOSUREMODE_FIREWORKS // fireworks: select setting optimised for fireworks
                 </pre>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.ExposureCompensation = MMAL_PARAM_EXPOSUREMODE_T.MMAL_PARAM_EXPOSUREMODE_AUTO;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Exposure Metering Mode
 
 Configure the exposure metering mode to be used by the camera. The metering mode determines how the camera measures exposure.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ExposureMeterMode</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>MMAL_PARAM_EXPOSUREMETERINGMODE_T.MMAL_PARAM_EXPOSUREMETERINGMODE_AVERAGE</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ExposureMeterMode</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>MMAL_PARAM_EXPOSUREMETERINGMODE_T.MMAL_PARAM_EXPOSUREMETERINGMODE_AVERAGE</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <pre>
@@ -260,13 +212,11 @@ MMAL_PARAM_EXPOSUREMETERINGMODE_T.MMAL_PARAM_EXPOSUREMETERINGMODE_AVERAGE
 MMAL_PARAM_EXPOSUREMETERINGMODE_T.MMAL_PARAM_EXPOSUREMETERINGMODE_MATRIX
                 </pre>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.ExposureMeterMode = MMAL_PARAM_EXPOSUREMETERINGMODE_T.MMAL_PARAM_EXPOSUREMETERINGMODE_AVERAGE;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 Spot metering `MMAL_PARAM_EXPOSUREMETERINGMODE_T.MMAL_PARAM_EXPOSUREMETERINGMODE_SPOT`:
  
@@ -291,12 +241,9 @@ Sources:
 
 Configure the Auto White Balance to be used by the camera
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.AwbMode</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>MMAL_PARAM_AWBMODE_T.MMAL_PARAM_AWBMODE_OFF</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.AwbMode</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>MMAL_PARAM_AWBMODE_T.MMAL_PARAM_AWBMODE_OFF</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <pre>
@@ -312,25 +259,19 @@ MMAL_PARAM_AWBMODE_FLASH, // flash: flash mode
 MMAL_PARAM_AWBMODE_HORIZON // horizon: horizon mode
                 </pre>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.AwbMode = MMAL_PARAM_AWBMODE_T.MMAL_PARAM_AWBMODE_AUTO;</pre>
         </td></tr>
-    </tbody>
-</table>
-
+    </tbody></table>
 
 ## Image effects
 
 Apply effects to the resulting image. Some effects may not be applicable depending on the firmware version.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ImageFx</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>MMAL_PARAM_IMAGEFX_T.MMAL_PARAM_IMAGEFX_NONE</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ImageFx</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>MMAL_PARAM_IMAGEFX_T.MMAL_PARAM_IMAGEFX_NONE</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <pre>
@@ -358,30 +299,24 @@ MMAL_PARAM_IMAGEFX_COLOURBALANCE, // colourbalance: not fully implemented
 MMAL_PARAM_IMAGEFX_CARTOON // cartoon: not fully implemented
                 </pre>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.ImageFx = MMAL_PARAM_IMAGEFX_T.MMAL_PARAM_IMAGEFX_PASTEL;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Colour effects
 
 Allows a user to change the colour of an image (CIE 1960), e.g. U = 128, V = 128 will result in a greyscale (monochrome) image.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ColourFx</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>Disabled</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ColourFx</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>Disabled</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>U and V value range (0 - 255)</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>
 MMALCameraConfig.ColourFx = new ColourEffects 
@@ -392,41 +327,32 @@ MMALCameraConfig.ColourFx = new ColourEffects
 };
             </pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Rotation
 
 Rotate the resulting image.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.Rotation</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>0</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.Rotation</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>0</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>0, 90, 180, 270</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.Rotation = 90;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Flip image
 
 Flip the resulting image.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.Flips</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>MMAL_PARAM_MIRROR_T.MMAL_PARAM_MIRROR_NONE</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.Flips</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>MMAL_PARAM_MIRROR_T.MMAL_PARAM_MIRROR_NONE</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <pre>
@@ -436,32 +362,26 @@ MMAL_PARAM_MIRROR_HORIZONTAL,
 MMAL_PARAM_MIRROR_BOTH
                 </pre>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.Flips = MMAL_PARAM_MIRROR_T.MMAL_PARAM_MIRROR_VERTICAL;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Zoom (Region of interest)
 
 Zoom in on the resulting image to produce a Region of Interest.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ROI</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>Disabled</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ROI</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>Disabled</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>
                     X, Y, Height and Width parameters must be less than 1.0.
                 </tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>
 MMALCameraConfig.ROI = new Zoom 
@@ -472,33 +392,27 @@ MMALCameraConfig.ROI = new Zoom
     Width = 0.1
 };</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Shutter speed
 
 Adjust the shutter speed, this setting adjusts the length of time that the sensor is exposed to light. A fast shutter speed will reduce the length of time
 it is exposed to light. 
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ShutterSpeed</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>0 (auto)</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.ShutterSpeed</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>0 (auto)</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>
                     0 - 6000000 (8000000 on v2 module)
                 </tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.ShutterSpeed = 1000000;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 There is an upper limit of 6000000us (6000ms, 6s), past which operation is undefined.
 
@@ -506,60 +420,47 @@ There is an upper limit of 6000000us (6000ms, 6s), past which operation is undef
 
 Sets red AWB gains to be applied. Only applies when AwbMode is disabled.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.AwbGainsR</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>0 (auto)</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.AwbGainsR</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>0 (auto)</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>
                     TODO
                 </tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.AwbGainsR = 2;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Automatic white balance - Blue gains
 
 Sets blue AWB gains to be applied. Only applies when AwbMode is disabled.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.AwbGainsB</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>0 (auto)</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.AwbGainsB</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>0 (auto)</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>
                     TODO
                 </tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.AwbGainsB = 2;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Dynamic range compression
 
 Dynamic range compression increases the range of dark areas and decreases brighter areas, which helps improve the resulting image in low light areas.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.DrcLevel</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>MMAL_PARAMETER_DRC_STRENGTH_T.MMAL_PARAMETER_DRC_STRENGTH_OFF</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.DrcLevel</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>MMAL_PARAMETER_DRC_STRENGTH_T.MMAL_PARAMETER_DRC_STRENGTH_OFF</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <pre>
@@ -569,35 +470,28 @@ MMAL_PARAMETER_DRC_STRENGTH_MEDIUM
 MMAL_PARAMETER_DRC_STRENGTH_HIGH
                 </pre>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.DrcLevel = MMAL_PARAMETER_DRC_STRENGTH_T.MMAL_PARAMETER_DRC_STRENGTH_MEDIUM;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Statistics pass
 
 Displays the exposure, analogue and digital gains, and AWB settings used.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.StatsPass</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>false</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.StatsPass</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>false</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>true</tt>, <tt>false</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.StatsPass = true;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Annotation
 
@@ -605,32 +499,24 @@ Allows annotation to be applied to the resulting image.
 
 **Enable annotation**
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.EnableAnnotate</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>false</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.EnableAnnotate</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>false</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>true</tt>, <tt>false</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.EnableAnnotate = true;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 **Customise annotation options**
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.Annotate</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt></tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.Annotate</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt></tt></td></tr>        
         <tr><th>Properties</th>
             <td>
                 <tt>CustomText</tt>, <tt>TextSize</tt>, <tt>TextColour</tt>, <tt>BgColour</tt>,
@@ -640,8 +526,7 @@ Allows annotation to be applied to the resulting image.
                 <tt>ShowBlackBackground</tt>, <tt>ShowDateText</tt>,
                 <tt>ShowTimeText</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>
 MMALCameraConfig.Annotate = new AnnotateImage
@@ -650,9 +535,7 @@ MMALCameraConfig.Annotate = new AnnotateImage
     ShowTimeText = true 
 };     </pre>
         </td></tr>
-    </tbody>
-</table>
-
+    </tbody></table>
 
 ## Encoding
 
@@ -682,23 +565,18 @@ For all other components, the encoding type is specified when configuring the ou
 
 Enables video stabilisation support when recording video
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.VideoStabilisation</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>true</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.VideoStabilisation</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>true</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>true</tt>, <tt>false</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.VideoStabilisation = true;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Rate control
 
@@ -711,58 +589,43 @@ Not supported by firmware however code present.
 Every intra refresh period, H.264 video uses a complete frame (I-frame) which subsequent frames are then based upon. This setting specifies the number of frames between each I-frame. A higher value will reduce the size of the resulting video, and
 a smaller value will result in a less error prone stream.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.IntraPeriod</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>-1 (disabled)</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.IntraPeriod</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>-1 (disabled)</tt></td></tr>        
         <tr><th>Possible Values</th>
-            <td>
-                
+            <td>                
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.IntraPeriod = 1;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Video profile
 
 Sets the encoding profile. 
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.VideoProfile</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>-1 (disabled)</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.VideoProfile</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>-1 (disabled)</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>MMAL_VIDEO_PROFILE_T.MMAL_VIDEO_PROFILE_H264_HIGH</tt>, <tt>MMAL_VIDEO_PROFILE_T.MMAL_VIDEO_PROFILE_H264_MAIN</tt>,
                 <tt>MMAL_VIDEO_PROFILE_T.MMAL_VIDEO_PROFILE_H264_EXTENDED</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.VideoProfile = MMAL_VIDEO_PROFILE_T.MMAL_VIDEO_PROFILE_H264_HIGH;</pre>
         </td></tr>
-    </tbody>
-</table>
-
+    </tbody></table>
 
 ## Video level
 
 Sets the encoding level.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.VideoLevel</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>MMAL_VIDEO_LEVEL_T.MMAL_VIDEO_LEVEL_H264_4</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.VideoLevel</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>MMAL_VIDEO_LEVEL_T.MMAL_VIDEO_LEVEL_H264_4</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <pre>
@@ -782,13 +645,11 @@ MMAL_VIDEO_LEVEL_H264_41
 MMAL_VIDEO_LEVEL_H264_42
                 </pre>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.VideoLevel = MMAL_VIDEO_LEVEL_T.MMAL_VIDEO_LEVEL_H264_42;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 Valid values: See `MMALSharp.Native.MMALParametersVideo.MMAL_VIDEO_LEVEL_T`
 
@@ -799,43 +660,33 @@ Valid values: See `MMALSharp.Native.MMALParametersVideo.MMAL_VIDEO_LEVEL_T`
 When enabled, the stream will include PPS and SPS headers on every I-frame. Certain
 streaming methods require this to be enabled e.g. Apple HLS.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.InlineHeaders</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>false</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.InlineHeaders</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>false</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>true</tt>, <tt>false</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.InlineHeaders = true;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
 
 ## Inline Motion Vectors
 
 When enabled, Inline Motion Vector headers will be produced. These Vectors display
 motion occurred between frames.
 
-<table>
-    <tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.InlineMotionVectors</tt></td></tr>
-    
-        <tr><th>Default Value</th><td><tt>false</tt></td></tr>
-        
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.InlineMotionVectors</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>false</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>true</tt>, <tt>false</tt>
             </td>
-        </tr>
-        
+        </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.InlineMotionVectors = true;</pre>
         </td></tr>
-    </tbody>
-</table>
+    </tbody></table>
