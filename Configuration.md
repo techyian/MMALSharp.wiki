@@ -13,7 +13,7 @@
 1. <a href="#exposure-compensation">Exposure compensation</a>
 1. <a href="#exposure-mode">Exposure mode</a>
 1. <a href="#exposure-metering-mode">Exposure metering mode</a>
-1. <a href="#automatic-white-balance">Automatic white balance mode</a>
+1. <a href="#automatic-white-balance-mode">Automatic white balance mode</a>
 1. <a href="#image-effects">Image effects</a>
 1. <a href="#colour-effects">Colour effects</a>
 1. <a href="#rotation">Rotation</a>
