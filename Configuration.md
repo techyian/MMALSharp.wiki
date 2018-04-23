@@ -1,4 +1,44 @@
+## Contents
+
+1. <a href="#debugging">Debugging</a>
+1. <a href="#logging">Logging</a>
+1. <a href="#resolution">Resolution</a>
+    1. <a href="#image-resolution">Image resolution</a>
+    1. <a href="#video-resolution">Video resolution</a>
+1. <a href="#sharpness">Sharpness</a>
+1. <a href="#contrast">Contrast</a>
+1. <a href="#brightness">Brightness</a>
+1. <a href="#saturation">Saturation</a>
+1. <a href="#iso">ISO</a>
+1. <a href="#exposure-compensation">Exposure compensation</a>
+1. <a href="#exposure-mode">Exposure mode</a>
+1. <a href="#exposure-metering-mode">Exposure metering mode</a>
+1. <a href="#automatic-white-balance">Automatic white balance mode</a>
+1. <a href="#image-effects">Image effects</a>
+1. <a href="#colour-effects">Colour effects</a>
+1. <a href="#rotation">Rotation</a>
+1. <a href="#flip-image">Flip image</a>
+1. <a href="#zoom">Zoom (Region of interest)</a>
+1. <a href="#shutter-speed">Shutter speed</a>
+1. Automatic white balance
+    1. <a href="#automatic-white-balance-red">Red gains</a>
+    1. <a href="#automatic-white-balance-blue">Blue gains</a>
+1. <a href="#dynamic-range-compression">Dynamic range compression</a>
+1. <a href="#statistics-pass">Statistics pass</a>
+1. <a href="#annotation">Annotation</a>
+1. <a href="#encoding">Encoding</a>
+1. Video specific configuration
+    1. <a href="#video-stabilisation">Video stabilisation</a>
+    1. <a href="#rate-control">Rate control</a>
+    1. <a href="#intra-refresh-period">Intra refresh period (GoP)</a>
+    1. <a href="#video-profile">Video profile</a>
+    1. <a href="#video-level">Video level</a>
+    1. <a href="#inline-headers">Inline headers</a>
+    1. <a href="#inline-motion-vectors">Inline motion vectors</a>
+
 ## Introduction
+
+<a name="debugging" />
 
 ### Debugging
 
@@ -14,13 +54,19 @@ If further debugging is required, you can enable the native MMAL debugging logs 
 3. Capture image using MMALSharp
 4. Run `sudo vcdbg log msg` and `sudo vcdbg log assert`
 
+<a name="logging" />
+
 ### Logging
 
 MMALSharp uses the NLog library to provide logging. When using MMALSharp, it will print logs to the console window and also to a physical log file. By default, the log file is saved to the directory that your application is running from. If you wish to change the log location, you can do this by changing the value of `MMALLog.LogLocation`.
 
+<a name="resolution" />
+
 ## Resolution
 
 Changes the resolution of outputted images. The camera module has a pre-defined set of sensor modes which it will use when capturing images. Don't worry if the resolution you choose does not match any of the sensor modes - the GPU ISP will scale the image on your behalf.
+
+<a name="image-resolution" />
 
 ### Image Resolution
 
@@ -43,6 +89,8 @@ Changes the resolution of outputted images. The camera module has a pre-defined 
         </td></tr>
     </tbody></table>
 
+<a name="video-resolution" />
+
 ### Video Resolution 
 
 <table><tbody>
@@ -64,6 +112,8 @@ Changes the resolution of outputted images. The camera module has a pre-defined 
         </td></tr>
     </tbody></table>
 
+<a name="sharpness" />
+
 ## Sharpness
 
 Changes the Sharpness of an image.
@@ -80,6 +130,8 @@ Changes the Sharpness of an image.
             <pre>MMALCameraConfig.Sharpness = 50;</pre>
         </td></tr>
     </tbody></table>
+
+<a name="contrast" />
 
 ## Contrast
 
@@ -98,6 +150,8 @@ Changes the Contrast of an image.
         </td></tr>
     </tbody></table>
 
+<a name="brightness" />
+
 ## Brightness
 
 Changes the Brightness of an image.
@@ -115,6 +169,8 @@ Changes the Brightness of an image.
         </td></tr>
     </tbody></table>
 
+<a name="saturation" />
+
 ## Saturation
 
 Changes the Saturation of an image.
@@ -131,6 +187,8 @@ Changes the Saturation of an image.
             <pre>MMALCameraConfig.Saturation = 50;</pre>
         </td></tr>
     </tbody></table>
+
+<a name="iso" />
 
 ## ISO
 
@@ -150,6 +208,8 @@ the sensor will be exposed for longer. The Shutter Speed will automatically adju
         </td></tr>
     </tbody></table>
 
+<a name="exposure-compensation" />
+
 ## Exposure Compensation
 
 Change the Exposure Compensation of the sensor - doing so will produce a lighter/darker image beyond the recommended exposure.
@@ -166,6 +226,8 @@ Change the Exposure Compensation of the sensor - doing so will produce a lighter
             <pre>MMALCameraConfig.ExposureCompensation = 10;</pre>
         </td></tr>
     </tbody></table>
+
+<a name="exposure-mode" />
 
 ## Exposure Mode
 
@@ -196,6 +258,8 @@ MMAL_PARAM_EXPOSUREMODE_FIREWORKS // fireworks: select setting optimised for fir
             <pre>MMALCameraConfig.ExposureCompensation = MMAL_PARAM_EXPOSUREMODE_T.MMAL_PARAM_EXPOSUREMODE_AUTO;</pre>
         </td></tr>
     </tbody></table>
+
+<a name="exposure-metering-mode" />
 
 ## Exposure Metering Mode
 
@@ -237,6 +301,8 @@ Sources:
 [https://photographylife.com/understanding-metering-modes](https://photographylife.com/understanding-metering-modes)
 [https://en.wikipedia.org/wiki/Metering_mode#Spot_metering](https://en.wikipedia.org/wiki/Metering_mode#Spot_metering)
 
+<a name="automatic-white-balance-mode" />
+
 ## Automatic white balance mode
 
 Configure the Auto White Balance to be used by the camera
@@ -264,6 +330,8 @@ MMAL_PARAM_AWBMODE_HORIZON // horizon: horizon mode
             <pre>MMALCameraConfig.AwbMode = MMAL_PARAM_AWBMODE_T.MMAL_PARAM_AWBMODE_AUTO;</pre>
         </td></tr>
     </tbody></table>
+    
+<a name="image-effects" />
 
 ## Image effects
 
@@ -305,6 +373,8 @@ MMAL_PARAM_IMAGEFX_CARTOON // cartoon: not fully implemented
         </td></tr>
     </tbody></table>
 
+<a name="colour-effects" />
+
 ## Colour effects
 
 Allows a user to change the colour of an image (CIE 1960), e.g. U = 128, V = 128 will result in a greyscale (monochrome) image.
@@ -329,6 +399,8 @@ MMALCameraConfig.ColourFx = new ColourEffects
         </td></tr>
     </tbody></table>
 
+<a name="rotation" />
+
 ## Rotation
 
 Rotate the resulting image.
@@ -345,6 +417,8 @@ Rotate the resulting image.
             <pre>MMALCameraConfig.Rotation = 90;</pre>
         </td></tr>
     </tbody></table>
+
+<a name="flip-image" />
 
 ## Flip image
 
@@ -367,6 +441,8 @@ MMAL_PARAM_MIRROR_BOTH
             <pre>MMALCameraConfig.Flips = MMAL_PARAM_MIRROR_T.MMAL_PARAM_MIRROR_VERTICAL;</pre>
         </td></tr>
     </tbody></table>
+
+<a name="zoom" />
 
 ## Zoom (Region of interest)
 
@@ -394,6 +470,8 @@ MMALCameraConfig.ROI = new Zoom
         </td></tr>
     </tbody></table>
 
+<a name="shutter-speed" />
+
 ## Shutter speed
 
 Adjust the shutter speed, this setting adjusts the length of time that the sensor is exposed to light. A fast shutter speed will reduce the length of time
@@ -416,6 +494,8 @@ it is exposed to light.
 
 There is an upper limit of 6000000us (6000ms, 6s), past which operation is undefined.
 
+<a name="automatic-white-balance-red" />
+
 ## Automatic white balance - Red gains
 
 Sets red AWB gains to be applied. Only applies when AwbMode is disabled.
@@ -435,6 +515,8 @@ Sets red AWB gains to be applied. Only applies when AwbMode is disabled.
         </td></tr>
     </tbody></table>
 
+<a name="automatic-white-balance-blue" />
+
 ## Automatic white balance - Blue gains
 
 Sets blue AWB gains to be applied. Only applies when AwbMode is disabled.
@@ -453,6 +535,8 @@ Sets blue AWB gains to be applied. Only applies when AwbMode is disabled.
             <pre>MMALCameraConfig.AwbGainsB = 2;</pre>
         </td></tr>
     </tbody></table>
+
+<a name="dynamic-range-compression" />
 
 ## Dynamic range compression
 
@@ -476,6 +560,8 @@ MMAL_PARAMETER_DRC_STRENGTH_HIGH
         </td></tr>
     </tbody></table>
 
+<a name="statistics-pass" />
+
 ## Statistics pass
 
 Displays the exposure, analogue and digital gains, and AWB settings used.
@@ -492,6 +578,8 @@ Displays the exposure, analogue and digital gains, and AWB settings used.
             <pre>MMALCameraConfig.StatsPass = true;</pre>
         </td></tr>
     </tbody></table>
+
+<a name="annotation" />
 
 ## Annotation
 
@@ -537,6 +625,8 @@ MMALCameraConfig.Annotate = new AnnotateImage
         </td></tr>
     </tbody></table>
 
+<a name="encoding" />
+
 ## Encoding
 
 In MMALSharp, certain Components provide the ability to have their encoding type and pixel format changed, namely the Camera, Encoder/Decoder, Splitter and Resizer components. 
@@ -561,6 +651,8 @@ For all other components, the encoding type is specified when configuring the ou
 
 # Video specific configuration
 
+<a name="video-stabilisation" />
+
 ## Video stabilisation
 
 Enables video stabilisation support when recording video
@@ -578,9 +670,13 @@ Enables video stabilisation support when recording video
         </td></tr>
     </tbody></table>
 
+<a name="rate-control" />
+
 ## Rate control
 
 Not supported by firmware however code present.
+
+<a name="intra-refresh-period" />
 
 ## Intra refresh period (GoP)
 
@@ -601,6 +697,8 @@ a smaller value will result in a less error prone stream.
         </td></tr>
     </tbody></table>
 
+<a name="video-profile" />
+
 ## Video profile
 
 Sets the encoding profile. 
@@ -618,6 +716,8 @@ Sets the encoding profile.
             <pre>MMALCameraConfig.VideoProfile = MMAL_VIDEO_PROFILE_T.MMAL_VIDEO_PROFILE_H264_HIGH;</pre>
         </td></tr>
     </tbody></table>
+
+<a name="video-level" />
 
 ## Video level
 
@@ -655,6 +755,8 @@ Valid values: See `MMALSharp.Native.MMALParametersVideo.MMAL_VIDEO_LEVEL_T`
 
 `MMALCameraConfig.MMALParametersVideo.MMAL_VIDEO_LEVEL_T.MMAL_VIDEO_LEVEL_H264_4;`
 
+<a name="inline-headers" />
+
 ## Inline headers
 
 When enabled, the stream will include PPS and SPS headers on every I-frame. Certain
@@ -672,6 +774,8 @@ streaming methods require this to be enabled e.g. Apple HLS.
             <pre>MMALCameraConfig.InlineHeaders = true;</pre>
         </td></tr>
     </tbody></table>
+
+<a name="inline-motion-vectors" />
 
 ## Inline Motion Vectors
 
