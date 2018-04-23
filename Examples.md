@@ -32,7 +32,7 @@ The below examples describe how to take a simple JPEG image, either by using the
 
 **Helper mode**
 
-```
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -52,8 +52,7 @@ static void Main(string[] args)
 
 **Manual mode**
 
-```
-
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -92,7 +91,7 @@ In this example we are capturing raw unencoded image data directly from the came
 
 **Helper mode**
 
-```
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -115,8 +114,7 @@ static void Main(string[] args)
 
 The timelapse mode example describes how to take an image every 10 seconds for 4 hours. You can change the frequency and duration of the timelapse mode by changing the various properties in the `Timelapse` object.
 
-```
-
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -143,8 +141,7 @@ static void Main(string[] args)
 
 The timeout mode example shows how to take simultaneous image captures for a set duration. This is done via a helper method in the `MMALCamera` class. We pass in a `CancellationToken` which will signal when image capturing should stop.
 
-```
-
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -171,7 +168,7 @@ The below examples show how to capture video using MMALSharp. For basic video re
 
 **Helper mode**
 
-```
+```csharp
 //Self-contained method for recording H.264 video for a specified amount of time. Records at 30fps, 25Mb/s at the highest quality.
 static void Main(string[] args)
 {                        
@@ -194,8 +191,7 @@ static void Main(string[] args)
 
 **Manual mode**
 
-```
-
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -238,8 +234,7 @@ The segmented recording mode allows us to split video recording into multiple fi
 
 **Note:** `MMALCameraConfig.InlineHeaders` must be set to true in order for this to work.
 
-```
-
+```csharp
 static void Main(string[] args)
 {       
     //Required for segmented recording mode
@@ -284,8 +279,7 @@ static void Main(string[] args)
 
 The quantization parameter allows us to set a variable bitrate when recording in H.264 encoding. To enable this behavior, set the bitrate parameter to '0' and set the quality parameter to a value between 1-10. **Note:** this only applies to H.264, MJPEG makes use of both the quality **and** bitrate values.
 
-```
-
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -326,7 +320,7 @@ static void Main(string[] args)
 
 Due to the way MMALSharp handles the lifecycle of each component, if we wish to change the encoding of a component we must do this by leaving the scope of the encoder's current `using` block; after doing so, this will free up the unmanaged resources of that encoder and will allow us to create a fresh instance with a different encoding type.
 
-```
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -376,7 +370,7 @@ static void Main(string[] args)
 
 The same applies to video encoders too.
 
-```
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -438,7 +432,7 @@ static void Main(string[] args)
 
 The `MMALResizerComponent` can be connected to your pipeline to change the width/height and encoding type/pixel format of frames captured by the camera component. The resizer component itself is an `MMALDownstreamHandlerComponent` meaning you can process data to a file directly from it without the need to connect an encoder. 
 
-```
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -480,7 +474,7 @@ static void Main(string[] args)
 
 The `MMALSplitterComponent` connects exclusively to the video port of the camera component. From here, the splitter provides 4 output ports, allowing you to further extend your pipeline and produce up to 4 file outputs at any given time. 
 
-```
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -547,8 +541,7 @@ Version 0.3 brings the ability to print out the current component pipeline you h
 
 Calling the `PrintPipeline()` method on the `MMALCamera` instance will print your current pipeline to the console window.
 
-```
-
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -594,8 +587,7 @@ MMALSharp provides the ability to encode/decode images fed from FileStreams. It 
 
 **Encode**
 
-```
-
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -622,8 +614,7 @@ static void Main(string[] args)
 
 **Decode**
 
-```
-
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -652,8 +643,7 @@ static void Main(string[] args)
 
 ## FFmpeg - RTMP streaming
 
-```
-
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -695,7 +685,7 @@ static void Main(string[] args)
 
 This is a useful capture mode as it will push the elementary H.264 stream into an AVI container which can be opened by media players such as VLC.
 
-```
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
@@ -735,8 +725,7 @@ static void Main(string[] args)
 
 This example will push all images processed by an image capture handler into a playable video.
 
-```
-
+```csharp
 static void Main(string[] args)
 {                        
     MMALCamera cam = MMALCamera.Instance;
