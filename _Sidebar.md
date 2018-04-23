@@ -18,7 +18,7 @@
     
 [Installation](https://github.com/techyian/MMALSharp/wiki/Installation)  
 
-[Configuration v0.3 onwards](https://github.com/techyian/MMALSharp/wiki/Configuration)  
+[Configuration](https://github.com/techyian/MMALSharp/wiki/Configuration)
 
 ### Examples
   
