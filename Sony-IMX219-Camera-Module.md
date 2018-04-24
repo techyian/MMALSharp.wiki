@@ -6,7 +6,7 @@ The Sony IMX219 is the latest official camera module announced by the Raspberry 
 
 The IMX219 is capable of video recording at 1080p30 but can also output 720p between 40 - 90 fps (120 fps if overclocked) and 640x480 between 40 - 90 fps (again, capable of 120 fps if overclocked).
 
-A full breakdown of the resolutions supported by this camera module can be seen below:
+Below you can see a full breakdown of the resolutions and attributes that this camera supports at various sensor modes:
 
 | Mode | Resolution | Aspect Ratio | Framerate      | FoV     | Binning |
 |------|------------|--------------|----------------|---------|---------|
