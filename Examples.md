@@ -348,17 +348,13 @@ static void Main(string[] args)
         using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "bmp"))
         using (var imgEncoder = new MMALImageEncoder(imgCaptureHandler))
         using (var nullSink = new MMALNullSinkComponent())
-        {
-            cam.ConfigureCameraSettings();
+        {           
             //Create our component pipeline.         
             imgEncoder.ConfigureOutputPort(0, MMALEncoding.BMP, MMALEncoding.RGB32, 90);
                              
             cam.Camera.StillPort.ConnectTo(imgEncoder);                    
             cam.Camera.PreviewPort.ConnectTo(nullSink);
             
-            //Camera warm up time
-            await Task.Delay(2000);
-
             await cam.ProcessAsync(cam.Camera.StillPort);
         }
 
@@ -401,18 +397,14 @@ static void Main(string[] args)
         using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "mjpeg"))
         using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler))
         using (var renderer = new MMALVideoRenderer())
-        {
-            cam.ConfigureCameraSettings();   
+        { 
 
             //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25mb/s at the highest quality setting for MJPEG (90).
             vidEncoder.ConfigureOutputPort(0, MMALEncoding.MJPEG, MMALEncoding.I420, 90, 25000000);
 
             cam.Camera.VideoPort.ConnectTo(vidEncoder);
             cam.Camera.PreviewPort.ConnectTo(renderer);
-                                        
-            //Camera warm up time
-            await Task.Delay(2000); 
-
+            
             var cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
           
             //Take video for 3 minutes.
