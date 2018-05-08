@@ -24,6 +24,10 @@ MMALSharp is asynchronous in nature, preventing any blocking of the main thread 
 
 For FFmpeg functionality, you will need to install the latest version of FFmpeg from source - do not install from the Raspbian repositories as they don't have H.264 support.
 
+**Note:** The `await Task.Delay(2000);` is required to allow the camera sensor to "warm up". Due to the rolling shutter used in the Raspberry Pi camera modules, we need to wait for a few seconds before valid image data can be used, otherwise your images will likely be under-exposed. The value of 2 seconds is a safe amount of time to wait, but is only required after enabling the camera component, either on first run or after a manual disable.
+
+Additionally, the call to `ConfigureCameraSettings()` is only required if you have made changes to the camera's configuration.
+
 <a name='Image-Capture'/>
 
 ## Image capture
