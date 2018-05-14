@@ -10,7 +10,7 @@ The RGB colour model is commonly found in the computer graphics industry and is 
 
 The colours which make up the RGB Colour Space are defined by mixing the primary colours in varying amounts.
 
-![The RGB colour model has 3 primary colours: Red, Green and Blue. The primary colours are mixed together to form secondary colours.](https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/AdditiveColor.svg/2000px-AdditiveColor.svg.png)
+![The RGB colour model has 3 primary colours: Red, Green and Blue. The primary colours are mixed together to form secondary colours.](https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/AdditiveColor.svg/400px-AdditiveColor.svg.png)
 
 *Source: Wikipedia*
 
