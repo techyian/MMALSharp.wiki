@@ -587,18 +587,7 @@ Allows annotation to be applied to the resulting image.
 
 **Enable annotation**
 
-<table><tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.EnableAnnotate</tt></td></tr>    
-        <tr><th>Default Value</th><td><tt>false</tt></td></tr>        
-        <tr><th>Possible Values</th>
-            <td>
-                <tt>true</tt>, <tt>false</tt>
-            </td>
-        </tr>        
-        <tr><th>How to Set:</th><td>
-            <pre>MMALCameraConfig.EnableAnnotate = true;</pre>
-        </td></tr>
-    </tbody></table>
+There are public API methods to enable and disable the annotation functionality. To enable, call `MMALCamera.EnableAnnotation`. To disable, call `MMALCamera.DisableAnnotation`.
 
 **Customise annotation options**
 
