@@ -377,22 +377,21 @@ MMAL_PARAM_IMAGEFX_CARTOON // cartoon: not fully implemented
 
 ## Colour effects
 
-Allows a user to change the colour of an image (CIE 1960), e.g. U = 128, V = 128 will result in a greyscale (monochrome) image.
+Allows a user to change the colour of an image. Firmware expects U and V components of YUV colour space i.e. U = 128, V = 128 will result in a greyscale (monochrome) image. MMALSharp converts a `System.Drawing.Color` struct on your behalf.
 
 <table><tbody>
         <tr><th>Instance property</th><td><tt>MMALCameraConfig.ColourFx</tt></td></tr>    
         <tr><th>Default Value</th><td><tt>Disabled</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
-                <tt>U and V value range (0 - 255)</tt>
+                <tt>A `System.Drawing.Color` structure.</tt>
             </td>
         </tr>        
         <tr><th>How to Set:</th><td>
             <pre>
 MMALCameraConfig.ColourFx = new ColourEffects 
 {
-    U = 128,
-    V = 128,
+    Color = Color.Blue,    
     Enable = true
 };
             </pre>
