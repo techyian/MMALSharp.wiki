@@ -208,7 +208,7 @@ static void Main(string[] args)
         {
             cam.ConfigureCameraSettings();
 
-            //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25mb/s.
+            //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25Mb/s.
             vidEncoder.ConfigureOutputPort(0, MMALEncoding.H264, MMALEncoding.I420, 0, 25000000);
 
             cam.Camera.VideoPort.ConnectTo(vidEncoder);
@@ -254,7 +254,7 @@ static void Main(string[] args)
         {
             cam.ConfigureCameraSettings();
 
-            //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25mb/s.
+            //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25Mb/s.
             vidEncoder.ConfigureOutputPort(0, MMALEncoding.H264, MMALEncoding.I420, 0, 25000000);
 
             cam.Camera.VideoPort.ConnectTo(vidEncoder);
@@ -383,7 +383,7 @@ static void Main(string[] args)
         {
             cam.ConfigureCameraSettings();   
 
-            //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25mb/s.
+            //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25Mb/s.
             vidEncoder.ConfigureOutputPort(0, MMALEncoding.H264, MMALEncoding.I420, 0, 25000000);
 
             cam.Camera.VideoPort.ConnectTo(vidEncoder);
@@ -403,7 +403,7 @@ static void Main(string[] args)
         using (var renderer = new MMALVideoRenderer())
         { 
 
-            //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25mb/s at the highest quality setting for MJPEG (90).
+            //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25Mb/s at the highest quality setting for MJPEG (90).
             vidEncoder.ConfigureOutputPort(0, MMALEncoding.MJPEG, MMALEncoding.I420, 90, 25000000);
 
             cam.Camera.VideoPort.ConnectTo(vidEncoder);
@@ -653,7 +653,7 @@ static void Main(string[] args)
         {
             cam.ConfigureCameraSettings(); 
 
-            //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25mb/s at the highest quality setting (10).
+            //Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25Mb/s.
             vidEncoder.ConfigureOutputPort(0, MMALEncoding.H264, MMALEncoding.I420, 0, 25000000);
 
             cam.Camera.VideoPort.ConnectTo(vidEncoder);
