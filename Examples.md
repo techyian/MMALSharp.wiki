@@ -14,6 +14,7 @@
 1. <a href="#Splitter-Component">Splitter component</a>
 1. <a href="#Print-Pipeline">Print pipeline</a>
 1. <a href="#Encode-Decode-Image-FileStream">Encode / Decode from FileStream - Image</a>
+1. <a href="#Static-Overlay">Static render overlay</a>
 1. <a href="#RTMP-Streaming">FFmpeg - RTMP streaming</a>
 1. <a href="#Raw-Video-Convert">FFmpeg - Raw video convert</a>
 1. <a href="#Images-To-Video">FFmpeg - Images to video</a>
@@ -634,6 +635,77 @@ static void Main(string[] args)
 }
 
 ```
+
+<a name='Static-Overlay'/>
+
+## Static render overlay
+
+MMAL allows you to create additional video preview renderers which sit alongside the usual Null Sink or Video renderers shown in previous examples. The purpose of the additional renderers is that they allow you to overlay static content which is shown onto the display your Pi is connected to.
+
+The overlay renderers will only work with **unencoded** images and they must have one of the following pixel formats:
+
+- YUV420
+- RGB888
+- RGBA
+- BGR888
+- BGRA
+
+An easy way to get an unencoded image for use with the overlay renderers is to use the Raw image capture functionality as described in this [example](https://github.com/techyian/MMALSharp/wiki/Examples#Raw-Image-Capture), setting the `MMALCameraConfig.StillEncoding` and `MMALCameraConfig.StillSubFormat` properties to one of the accepted pixel formats. Once you have got your test frame, follow the below example to overlay your image:
+
+```csharp
+static void Main(string[] args)
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+    
+    PreviewConfiguration previewConfig = new PreviewConfiguration
+    {
+        FullScreen = false,
+        PreviewWindow = new Rectangle(160, 0, 640, 480),
+        Layer = 2,
+        Opacity = 1
+    };
+
+    AsyncContext.Run(async () =>
+    {
+        using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+        using (var imgEncoder = new MMALImageEncoder(imgCaptureHandler))
+        using (var video = new MMALVideoRenderer(previewConfig))
+        {                    
+            cam.ConfigureCameraSettings();
+            video.ConfigureRenderer();
+                    
+            PreviewOverlayConfiguration overlayConfig = new PreviewOverlayConfiguration
+            {
+                FullScreen = true,
+                PreviewWindow = new Rectangle(50, 0, 640, 480),
+                Layer = 1,
+                Resolution = new Resolution(640, 480),
+                Encoding = MMALEncoding.I420,
+                Opacity = 255
+            };
+                    
+            var overlay = cam.AddOverlay(video, overlayConfig, File.ReadAllBytes("/home/pi/test1.raw"));
+            overlay.ConfigureRenderer();
+            overlay.UpdateOverlay();
+                 
+            //Create our component pipeline.  
+            imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.I420, 90);
+                    
+            cam.Camera.StillPort.ConnectTo(imgEncoder);
+            cam.Camera.PreviewPort.ConnectTo(video);
+                    
+            cam.PrintPipeline();
+                    
+            await cam.ProcessAsync(PiCamera.Cam.Camera.StillPort);        
+        }
+    });
+
+    cam.Cleanup();
+}
+
+```
+
+In this example, we are using an unencoded YUV420 image and configuring the renderer using the settings in `overlayConfig`. 
 
 <a name='RTMP-Streaming'/>
 
