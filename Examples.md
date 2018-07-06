@@ -19,15 +19,25 @@
 1. <a href="#Raw-Video-Convert">FFmpeg - Raw video convert</a>
 1. <a href="#Images-To-Video">FFmpeg - Images to video</a>
 
+## Notes
+
 If you want to change any of the default configuration settings, this can be done by modifying the static properties within the `MMALCameraConfig` class. The main class, `MMALCamera` which interfaces to the rest of the functionality the library provides is a Singleton and is called as follows: `MMALCamera cam = MMALCamera.Instance`.
 
 MMALSharp is asynchronous in nature, preventing any blocking of the main thread in your application. If you are planning on using MMALSharp within a console application, it is important to provide a context which your application will use when returning from asynchronous method calls. In the examples below, we are demonstrating usage with `AsyncContext` included in the `Nito.AsyncEx` library by [@StephenClary](https://github.com/StephenCleary/AsyncEx). GUI applications provide their own context and therefore this should not be necessary.
 
+### FFmpeg
+
 For FFmpeg functionality, you will need to install the latest version of FFmpeg from source - do not install from the Raspbian repositories as they don't have H.264 support.
+
+### Camera warm-up
 
 **Note:** The `await Task.Delay(2000);` is required to allow the camera sensor to "warm up". Due to the rolling shutter used in the Raspberry Pi camera modules, we need to wait for a few seconds before valid image data can be used, otherwise your images will likely be under-exposed. The value of 2 seconds is a safe amount of time to wait, but is only required after enabling the camera component, either on first run or after a manual disable.
 
 Additionally, the call to `ConfigureCameraSettings()` is only required if you have made changes to the camera's configuration.
+
+### PPM/TGA support
+
+Support for these encoders has been added in later firmware releases so will likely need a `sudo rpi-update` in order for it to work. Please see this [issue](https://github.com/techyian/MMALSharp/issues/23) for reference.
 
 <a name='Image-Capture'/>
 
