@@ -27,6 +27,17 @@
 1. <a href="#statistics-pass">Statistics pass</a>
 1. <a href="#annotation">Annotation</a>
 1. <a href="#encoding">Encoding</a>
+1. Preview renderer configuration
+    1. <a href="#preview-fullscreen">Full screen</a>
+    1. <a href="#preview-noaspect">No aspect ratio</a>
+    1. <a href="#preview-window">Preview window</a>
+    1. <a href="#preview-opacity">Opacity</a>
+    1. <a href="#preview-layer">Layer</a>
+    1. <a href="#preview-display-transform">Display transform</a>
+    1. <a href="#preview-display-mode">Display mode</a>
+1. Static overlay configuration
+    1. <a href="#preview-resolution">Resolution</a>
+    1. <a href="#preview-encoding">Encoding</a>
 1. Video specific configuration
     1. <a href="#video-stabilisation">Video stabilisation</a>
     1. <a href="#rate-control">Rate control</a>
@@ -635,6 +646,181 @@ MMALCameraConfig.PreviewSubformat
 ```
 
 For all other components, the encoding type is specified when configuring the output port of your respective downstream component, i.e when calling `ConfigureOutputPort`.
+
+# Preview renderer configuration
+
+<a name="preview-fullscreen" />
+
+Indicates whether to use full screen or windowed mode.
+
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>PreviewConfiguration.FullScreen</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>true</tt></td></tr>        
+        <tr><th>Possible Values</th>
+            <td>
+                <tt>true</tt>, <tt>false</tt>
+            </td>
+        </tr>        
+        <tr><th>How to Set:</th><td>
+            <pre>
+                var config = new PreviewConfiguration
+                {
+                    FullScreen = false
+                };
+            </pre>
+        </td></tr>
+    </tbody></table>
+
+
+<a name="preview-noaspect" />
+
+If set to true, indicates that any display scaling should disregard the aspect ratio of the frame region being displayed.
+
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>PreviewConfiguration.NoAspect</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>false</tt></td></tr>        
+        <tr><th>Possible Values</th>
+            <td>
+                <tt>true</tt>, <tt>false</tt>
+            </td>
+        </tr>        
+        <tr><th>How to Set:</th><td>
+            <pre>
+                var config = new PreviewConfiguration
+                {
+                    NoAspect = true
+                };
+            </pre>
+        </td></tr>
+    </tbody></table>
+
+<a name="preview-window" />
+
+Specifies where the preview overlay should be drawn on the screen.
+
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>PreviewConfiguration.PreviewWindow</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>new Rectangle(0, 0, 1024, 768);</tt></td></tr>                
+        <tr><th>How to Set:</th><td>
+            <pre>
+                var config = new PreviewConfiguration
+                {
+                    PreviewWindow = new Rectangle(200, 50, 640, 480);
+                };
+            </pre>
+        </td></tr>
+    </tbody></table>
+
+
+<a name="preview-opacity" />
+
+Opacity of the preview windows. Value between 1 (fully invisible) - 255 (fully opaque). Note: If RGBA encoding is used with the preview component then the alpha channel will be ignored.
+
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>PreviewConfiguration.Opacity</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>255</tt></td></tr>                
+        <tr><th>How to Set:</th><td>
+            <pre>
+                var config = new PreviewConfiguration
+                {
+                    Opacity = 100
+                };
+            </pre>
+        </td></tr>
+    </tbody></table>
+
+
+<a name="preview-layer" />
+
+Sets the relative depth of the images, with greater values being in front of smaller values.
+
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>PreviewConfiguration.Layer</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>2</tt></td></tr>                
+        <tr><th>How to Set:</th><td>
+            <pre>
+                var config = new PreviewConfiguration
+                {
+                    Layer = 1
+                };
+            </pre>
+        </td></tr>
+    </tbody></table>
+
+
+<a name="preview-display-transform" />
+
+Indicates whether any flipping or rotation should be used on the overlay.
+
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>PreviewConfiguration.DisplayTransform</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>MMAL_DISPLAY_ROT0</tt></td></tr>                
+        <tr><th>How to Set:</th><td>
+            <pre>
+                var config = new PreviewConfiguration
+                {
+                    DisplayTransform = MMALParametersVideo.MMAL_DISPLAYTRANSFORM_T.MMAL_DISPLAY_ROT90
+                };
+            </pre>
+        </td></tr>
+    </tbody></table>
+
+
+<a name="preview-display-mode" />
+
+Indicates how the image should be scaled to fit the display.
+
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>PreviewConfiguration.DisplayMode</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>MMAL_DISPLAY_MODE_FILL</tt></td></tr>                
+        <tr><th>How to Set:</th><td>
+            <pre>
+                var config = new PreviewConfiguration
+                {
+                    DisplayTransform = MMALParametersVideo.MMAL_DISPLAYMODE_T.MMAL_DISPLAY_MODE_LETTERBOX
+                };
+            </pre>
+        </td></tr>
+    </tbody></table>
+
+# Static overlay configuration
+
+The `PreviewOverlayConfiguration` class inherits from `PreviewConfiguration`, meaning the info above regarding Preview renderer configuration applies here also.
+
+<a name="preview-resolution" />
+
+Specifies the resolution of the static resource to be used with this Preview Overlay. If this is null then the parent renderer's resolution will be used instead.
+
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>PreviewOverlayConfiguration.Resolution</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt></tt></td></tr>                
+        <tr><th>How to Set:</th><td>
+            <pre>
+                var config = new PreviewOverlayConfiguration
+                {
+                    Resolution = new Resolution(640, 480);
+                };
+            </pre>
+        </td></tr>
+    </tbody></table>
+
+
+<a name="preview-encoding" />
+
+The encoding of the static resource. Can be one of the following: YUV, RGB, RGBA, BGR, BGRA. If left null, we will try to work out the encoding based on the size of the image (3 bytes for RGB, 4 bytes for RGBA).
+
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>PreviewOverlayConfiguration.Encoding</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt></tt></td></tr>                
+        <tr><th>How to Set:</th><td>
+            <pre>
+                var config = new PreviewOverlayConfiguration
+                {
+                    Encoding = MMALEncoding.I420;
+                };
+            </pre>
+        </td></tr>
+    </tbody></table>
 
 
 # Video specific configuration
