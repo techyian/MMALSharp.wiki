@@ -404,8 +404,7 @@ MMALCameraConfig.ColourFx = new ColourEffects
 {
     Color = Color.Blue,    
     Enable = true
-};
-            </pre>
+};            </pre>
         </td></tr>
     </tbody></table>
 
@@ -663,11 +662,10 @@ Indicates whether to use full screen or windowed mode.
         </tr>        
         <tr><th>How to Set:</th><td>
             <pre>
-                var config = new PreviewConfiguration
-                {
-                    FullScreen = false
-                };
-            </pre>
+var config = new PreviewConfiguration
+{
+    FullScreen = false
+};            </pre>
         </td></tr>
     </tbody></table>
 
@@ -686,11 +684,10 @@ If set to true, indicates that any display scaling should disregard the aspect r
         </tr>        
         <tr><th>How to Set:</th><td>
             <pre>
-                var config = new PreviewConfiguration
-                {
-                    NoAspect = true
-                };
-            </pre>
+var config = new PreviewConfiguration
+{
+    NoAspect = true
+};            </pre>
         </td></tr>
     </tbody></table>
 
@@ -703,11 +700,10 @@ Specifies where the preview overlay should be drawn on the screen.
         <tr><th>Default Value</th><td><tt>new Rectangle(0, 0, 1024, 768);</tt></td></tr>                
         <tr><th>How to Set:</th><td>
             <pre>
-                var config = new PreviewConfiguration
-                {
-                    PreviewWindow = new Rectangle(200, 50, 640, 480);
-                };
-            </pre>
+var config = new PreviewConfiguration
+{
+    PreviewWindow = new Rectangle(200, 50, 640, 480);
+};            </pre>
         </td></tr>
     </tbody></table>
 
@@ -721,11 +717,10 @@ Opacity of the preview windows. Value between 1 (fully invisible) - 255 (fully o
         <tr><th>Default Value</th><td><tt>255</tt></td></tr>                
         <tr><th>How to Set:</th><td>
             <pre>
-                var config = new PreviewConfiguration
-                {
-                    Opacity = 100
-                };
-            </pre>
+var config = new PreviewConfiguration
+{
+    Opacity = 100
+};            </pre>
         </td></tr>
     </tbody></table>
 
@@ -739,11 +734,10 @@ Sets the relative depth of the images, with greater values being in front of sma
         <tr><th>Default Value</th><td><tt>2</tt></td></tr>                
         <tr><th>How to Set:</th><td>
             <pre>
-                var config = new PreviewConfiguration
-                {
-                    Layer = 1
-                };
-            </pre>
+var config = new PreviewConfiguration
+{
+    Layer = 1
+};            </pre>
         </td></tr>
     </tbody></table>
 
@@ -757,11 +751,10 @@ Indicates whether any flipping or rotation should be used on the overlay.
         <tr><th>Default Value</th><td><tt>MMAL_DISPLAY_ROT0</tt></td></tr>                
         <tr><th>How to Set:</th><td>
             <pre>
-                var config = new PreviewConfiguration
-                {
-                    DisplayTransform = MMALParametersVideo.MMAL_DISPLAYTRANSFORM_T.MMAL_DISPLAY_ROT90
-                };
-            </pre>
+var config = new PreviewConfiguration
+{
+    DisplayTransform = MMALParametersVideo.MMAL_DISPLAYTRANSFORM_T.MMAL_DISPLAY_ROT90
+};            </pre>
         </td></tr>
     </tbody></table>
 
@@ -775,11 +768,10 @@ Indicates how the image should be scaled to fit the display.
         <tr><th>Default Value</th><td><tt>MMAL_DISPLAY_MODE_FILL</tt></td></tr>                
         <tr><th>How to Set:</th><td>
             <pre>
-                var config = new PreviewConfiguration
-                {
-                    DisplayTransform = MMALParametersVideo.MMAL_DISPLAYMODE_T.MMAL_DISPLAY_MODE_LETTERBOX
-                };
-            </pre>
+var config = new PreviewConfiguration
+{
+    DisplayTransform = MMALParametersVideo.MMAL_DISPLAYMODE_T.MMAL_DISPLAY_MODE_LETTERBOX
+};            </pre>
         </td></tr>
     </tbody></table>
 
@@ -796,11 +788,10 @@ Specifies the resolution of the static resource to be used with this Preview Ove
         <tr><th>Default Value</th><td><tt></tt></td></tr>                
         <tr><th>How to Set:</th><td>
             <pre>
-                var config = new PreviewOverlayConfiguration
-                {
-                    Resolution = new Resolution(640, 480);
-                };
-            </pre>
+var config = new PreviewOverlayConfiguration
+{
+    Resolution = new Resolution(640, 480);
+};            </pre>
         </td></tr>
     </tbody></table>
 
@@ -814,11 +805,10 @@ The encoding of the static resource. Can be one of the following: YUV, RGB, RGBA
         <tr><th>Default Value</th><td><tt></tt></td></tr>                
         <tr><th>How to Set:</th><td>
             <pre>
-                var config = new PreviewOverlayConfiguration
-                {
-                    Encoding = MMALEncoding.I420;
-                };
-            </pre>
+var config = new PreviewOverlayConfiguration
+{
+    Encoding = MMALEncoding.I420;
+};            </pre>
         </td></tr>
     </tbody></table>
 
