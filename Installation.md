@@ -48,33 +48,22 @@ Once Mono is installed, you can either build the source code yourself (see the B
     <!--To inherit the global NuGet package sources remove the <clear/> line below -->
     <clear />
 
-    <add key="api.nuget.org" value="https://api.nuget.org/v3/index.json" />
-    <add key="mmalsharp" value="https://www.myget.org/F/mmalsharp/api/v3/index.json" />
+    <add key="api.nuget.org" value="https://api.nuget.org/v3/index.json" />    
   </packageSources>
 </configuration>
 ```
-
-3. Open your application's `.csproj` file and add the following (add another reference for `MMALSharp.FFmpeg` if you require this functionality). Change the version numbers to the latest found in the [MyGet gallery](https://www.myget.org/gallery/mmalsharp) for MMALSharp:
-
-```
-<ItemGroup>    
-    <PackageReference Include="Nito.AsyncEx" Version="5.0.0-pre-02" />    	
-    <PackageReference Include="MMALSharp" Version="0.3.0.87" />	
-</ItemGroup> 
-```
-
-4. In CMD run `dotnet restore` at the application root to import the MMALSharp NuGet package
-5. Apply one of the examples to your `Program.cs` file in your new .NET Core app, adding any namespaces as required.
-6. In CMD run `dotnet build` to build the application
-7. Run `dotnet publish -r linux-arm` - this will create a new directory called `publish` within the debug directory of your new application.
-8. Copy the contents of that folder over to your Raspberry Pi
-9. You should now have a self-contained application that can be ran on your Raspberry Pi. You will probably need to run `sudo chmod +x ./APPLICATIONNAME` to make it an executable file.
+3. In CMD run `dotnet restore` at the application root to import the MMALSharp NuGet package
+4. Apply one of the examples to your `Program.cs` file in your new .NET Core app, adding any namespaces as required.
+5. In CMD run `dotnet build` to build the application
+6. Run `dotnet publish -r linux-arm` - this will create a new directory called `publish` within the debug directory of your new application.
+7. Copy the contents of that folder over to your Raspberry Pi
+8. You should now have a self-contained application that can be ran on your Raspberry Pi. You will probably need to run `sudo chmod +x ./APPLICATIONNAME` to make it an executable file.
 
 
 ## Building from Source
 
 If you wish to build from source, follow the below steps:
 
-1. Clone the repository by running `git clone https://github.com/techyian/MMALSharp.git`
-2. Open the solution in Visual Studio
+1. Clone the repository by running `git clone https://github.com/techyian/MMALSharp.git`.
+2. Open the solution in Visual Studio 2017.
 3. Restore NuGet packages & build the solution. If you have the .NET Core SDK installed you can also make use of the `dotnet restore` and `dotnet build` commands to build the solution.
