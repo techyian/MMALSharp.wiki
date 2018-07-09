@@ -12,7 +12,7 @@ Please see the status of each component below:
 
 - [x] Camera
 - [x] Camera Info
-- [x] Renderers (Null sink & Video)
+- [x] Renderers (Null sink & Video - including static overlay)
 - [x] Resizer
 - [x] Splitter
 - [x] Image Encoder
