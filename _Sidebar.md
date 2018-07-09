@@ -20,6 +20,8 @@
 
 [Configuration](https://github.com/techyian/MMALSharp/wiki/Configuration)
 
+[Unit tests](https://github.com/techyian/MMALSharp/wiki/Unit-tests)
+
 ### Examples
     
 [Examples 0.4](https://github.com/techyian/MMALSharp/wiki/Examples)
