@@ -1,5 +1,3 @@
-**The 0.4 release is currently in active development and the examples here are likely to change during the course of the release.**
-
 ## Contents
 
 1. <a href="#Image-Capture">Image capture</a>
