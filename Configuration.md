@@ -53,8 +53,7 @@
 
 ### Debugging
 
-When in debug mode, MMALSharp will print messages to the console output during image capture. The messages are helpful to indicate any potential issues 
-during capture. 
+When in debug mode, MMALSharp will write additional information to the logs; the additional logging will not be necessary under normal operation as it will cause the output file to grow in size quite quickly depending on what operation you're carrying out with the camera. The messages are helpful to indicate any potential issues during capture. 
 
 `MMALCameraConfig.Debug = true;`
 
