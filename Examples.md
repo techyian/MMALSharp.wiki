@@ -588,8 +588,8 @@ static void Main(string[] args)
 
 MMALSharp provides the ability to encode/decode images fed from FileStreams. It supports GIF, BMP, JPEG and PNG file formats, and decoding must be carried out to the following:
 
-+ JPEG -> YUV420/422
-+ GIF -> RGB565
++ JPEG -> YUV420/422 (I420/422)
++ GIF -> RGB565 (RGB16)
 + BMP/PNG -> RGBA
 
 **Encode**
@@ -654,10 +654,10 @@ MMAL allows you to create additional video preview renderers which sit alongside
 
 The overlay renderers will only work with **unencoded** images and they must have one of the following pixel formats:
 
-- YUV420
-- RGB888
+- YUV420 (I420)
+- RGB888 (RGB24)
 - RGBA
-- BGR888
+- BGR888 (BGR24)
 - BGRA
 
 An easy way to get an unencoded image for use with the overlay renderers is to use the Raw image capture functionality as described in this [example](https://github.com/techyian/MMALSharp/wiki/Examples#Raw-Image-Capture), setting the `MMALCameraConfig.StillEncoding` and `MMALCameraConfig.StillSubFormat` properties to one of the accepted pixel formats. Once you have got your test frame, follow the below example to overlay your image:
