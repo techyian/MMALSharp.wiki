@@ -1,6 +1,4 @@
-MMALSharp has a suite of unit tests covering almost all functionality currently available. We have 176 tests in the suite so far and continue to add to this number each release.
-
-Our unit tests use the xUnit framework and a few preliminary steps must be carried out before running them. 
+MMALSharp has a suite of unit tests covering almost all functionality currently available. Our unit tests use the xUnit framework and a few preliminary steps must be carried out before running them. 
 
 1. First, grab MMALSharp from source and build the library in Visual Studio.
 2. After building is successful, find the location of your NuGet package restore folder (for Windows users this is usually `C:\Users\USERNAME\.nuget\packages`) and copy the folder `xunit.runner.console` over to your Pi.
