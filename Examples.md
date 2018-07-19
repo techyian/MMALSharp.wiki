@@ -761,7 +761,7 @@ static void Main(string[] args)
 
 If you intend on using the YouTube live streaming service, you will need to create the below method to return your own `FFmpegCaptureHandler`. You should replace the internal `FFmpegCaptureHandler.RTMPStreamer` seen in the example above with your custom method. The reason for this is YouTube streaming requires your RTMP stream to contain an audio input or otherwise it won't work. Internally, our RTMP streaming method does not include an audio stream, and at the current time we don't intend on changing it for this specific purpose.
 
-```
+```csharp
 public static FFmpegCaptureHandler RTMPStreamerWithAudio(string streamName, string streamUrl)
             => new FFmpegCaptureHandler($"-re -ar 44100 -ac 2 -acodec pcm_s16le -f s16le -ac 2 -i /dev/zero -f h264 -i - -vcodec copy -acodec aac -ab 128k -g 50 -strict experimental -f flv -metadata streamName={streamName} {streamUrl}");
 ```
