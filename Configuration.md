@@ -916,8 +916,6 @@ MMAL_VIDEO_LEVEL_H264_42
 
 Valid values: See `MMALSharp.Native.MMALParametersVideo.MMAL_VIDEO_LEVEL_T`
 
-`MMALCameraConfig.MMALParametersVideo.MMAL_VIDEO_LEVEL_T.MMAL_VIDEO_LEVEL_H264_4;`
-
 <a name="inline-headers" />
 
 ## Inline headers
