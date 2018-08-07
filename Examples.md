@@ -502,7 +502,7 @@ static void Main(string[] args)
             cam.ConfigureCameraSettings();
 
             // Create our component pipeline.         
-            splitter.ConfigureInputPort(MMALEncoding.I420, MMALEncoding.I420, PiCamera.Cam.Camera.VideoPort);
+            splitter.ConfigureInputPort(MMALEncoding.I420, MMALEncoding.I420, cam.Camera.VideoPort);
             splitter.ConfigureOutputPort(0, MMALEncoding.OPAQUE, MMALEncoding.I420, 0);
             splitter.ConfigureOutputPort(1, MMALEncoding.OPAQUE, MMALEncoding.I420, 0);
             splitter.ConfigureOutputPort(2, MMALEncoding.OPAQUE, MMALEncoding.I420, 0);
