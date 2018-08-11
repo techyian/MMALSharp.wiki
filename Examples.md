@@ -706,7 +706,7 @@ static void Main(string[] args)
                     
             cam.PrintPipeline();
                     
-            await cam.ProcessAsync(PiCamera.Cam.Camera.StillPort);        
+            await cam.ProcessAsync(cam.Camera.StillPort);        
         }
     });
 
