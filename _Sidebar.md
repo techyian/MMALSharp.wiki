@@ -22,6 +22,8 @@
 
 [Unit tests](https://github.com/techyian/MMALSharp/wiki/Unit-tests)
 
+[FAQ](https://github.com/techyian/MMALSharp/wiki/Frequently-asked-questions)
+
 ### Examples
     
 [Examples 0.4](https://github.com/techyian/MMALSharp/wiki/Examples)
