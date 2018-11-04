@@ -3,6 +3,7 @@
 ## Contents
 
 1. <a href="#Image-Capture">Image capture</a>
+1. <a href="#Rapid-Image-Capture">Rapid image capture</a>
 1. <a href="#Raw-Image-Capture">Raw image capture</a>
 1. <a href="#Timelapse-Mode">Timelapse mode</a>
 1. <a href="#Timeout-Mode">Timeout mode</a>
@@ -91,6 +92,45 @@ public async Task TakePictureManual()
     cam.Cleanup();
 }
 
+```
+
+<a name='Rapid-Image-Capture'/>
+
+## Rapid image capture
+
+By utilising the camera's video port, we are able to retrieve image frames at a much higher speed than using the conventional still port. Images captured via the video port will be of a lesser quality and do not support EXIF.
+
+```csharp
+public async Task TakePictureFromVideoPort()
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+    using (var splitter = new MMALSplitterComponent(null))
+    using (var imgEncoder = new MMALImageEncoder(imgCaptureHandler, continuousCapture: true))
+    using (var nullSink = new MMALNullSinkComponent())
+    {
+        cam.ConfigureCameraSettings();
+        
+        // Create our component pipeline.         
+        imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.I420, 90);
+                
+        cam.Camera.VideoPort.ConnectTo(splitter);
+        splitter.Outputs[0].ConnectTo(imgEncoder);                    
+        cam.Camera.PreviewPort.ConnectTo(renderer);
+        
+        // Camera warm up time
+        await Task.Delay(2000);
+                
+        CancellationTokenSource cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        
+        // Process images for 15 seconds.        
+        await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
+    }
+
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
 ```
 
 <a name='Raw-Image-Capture'/>
