@@ -18,7 +18,7 @@ MMAL allows for image encoders/decoders and video encoders/decoders to be constr
 
 ### Renderers
 
-A renderer component has the ability to display textual data on the Pi's display output whilst recording video. If no renderer is required by the end user, a null-sink component should be constructed instead in order to measure exposure of the camera.
+There are two main renderers which are found natively in MMAL: Null sink and video. The main purpose of a renderer is to calculate exposure compensation so the images captured by the camera look correct and are not under/over exposed. The video renderer also has the added bonus of displaying the frames captured by your camera onto the HDMI output on your Raspberry Pi. In addition, the video renderer has the ability to be manipulated such that user-provided image and textual data can be fed onto the HDMI output also; MMALSharp has this functionality built-in to the library.
 
 ### Resizer
 
