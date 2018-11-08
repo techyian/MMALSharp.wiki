@@ -117,7 +117,7 @@ public async Task TakePictureFromVideoPort()
                 
         cam.Camera.VideoPort.ConnectTo(splitter);
         splitter.Outputs[0].ConnectTo(imgEncoder);                    
-        cam.Camera.PreviewPort.ConnectTo(renderer);
+        cam.Camera.PreviewPort.ConnectTo(nullSink);
         
         // Camera warm up time
         await Task.Delay(2000);
