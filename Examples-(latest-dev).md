@@ -156,6 +156,8 @@ public async Task TakeRawPictureHelper()
 }
 ```
 
+**Note:** I422 encoding will prevent the native callback handler from being called, ultimately requiring a reboot of your Pi. I have tested I420, RGB24 and RGBA which work as expected.
+
 <a name='Timelapse-Mode'/>
 
 ## Timelapse mode
