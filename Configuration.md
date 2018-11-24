@@ -27,6 +27,7 @@
 1. <a href="#statistics-pass">Statistics pass</a>
 1. <a href="#annotation">Annotation</a>
 1. <a href="#encoding">Encoding</a>
+1. <a href="#camera-mode">Camera mode</a>
 1. Preview renderer configuration
     1. <a href="#preview-fullscreen">Full screen</a>
     1. <a href="#preview-noaspect">No aspect ratio</a>
@@ -644,6 +645,31 @@ MMALCameraConfig.PreviewSubformat
 ```
 
 For all other components, the encoding type is specified when configuring the output port of your respective downstream component, i.e when calling `ConfigureOutputPort`.
+
+<a name="camera-mode" />
+
+# Camera mode
+
+Both camera modules feature different modes which affects their output resolution, framerate, and field of view. Details of the various modes available can be found [here](https://github.com/techyian/MMALSharp/wiki/OmniVision-OV5647-Camera-Module) for the OV5647 module, and [here](https://github.com/techyian/MMALSharp/wiki/Sony-IMX219-Camera-Module) for the IMX219.
+
+Selecting a video mode which is as close as possible to your desired resolution is favourable, and MMALSharp selects Mode 0 (automatic) by default; in automatic mode the sensor will select the optimal settings based on your specified resolution and framerate.
+
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.SensorMode</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>Mode0</tt></td></tr>        
+        <tr><th>Properties</th>
+            <td>
+                <tt>Mode0</tt>, <tt>Mode1</tt>, <tt>Mode2</tt>, <tt>Mode3</tt>,
+                <tt>Mode4</tt>, <tt>Mode5</tt>,
+                <tt>Mode6</tt>, <tt>Mode7</tt>
+            </td>
+        </tr>        
+        <tr><th>How to Set:</th><td>
+            <pre>
+MMALCameraConfig.SensorMode = MMALSensorMode.Mode0;
+</pre>
+        </td></tr>
+    </tbody></table>
 
 # Preview renderer configuration
 
