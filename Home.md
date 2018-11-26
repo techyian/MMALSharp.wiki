@@ -20,7 +20,7 @@ Please see the status of each component below:
 - [x] Image Decoder
 - [x] Image Decoder (from FileStream)
 - [x] Video Encoder
-- [x] Video Decoder (Partial - see known issues)
+- [x] Video Decoder
 
 MMALSharp supports the following runtimes:
 
