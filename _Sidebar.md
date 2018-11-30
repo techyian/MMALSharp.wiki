@@ -29,3 +29,5 @@
 [Basic Examples](https://github.com/techyian/MMALSharp/wiki/Examples)
 
 [Advanced Examples](https://github.com/techyian/MMALSharp/wiki/Advanced-Examples)
+
+[Image Processing](https://github.com/techyian/MMALSharp/wiki/Image-Processing)
