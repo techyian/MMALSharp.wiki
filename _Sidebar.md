@@ -28,4 +28,4 @@
     
 [Basic Examples](https://github.com/techyian/MMALSharp/wiki/Examples)
 
-[Advanced Examples]()
+[Advanced Examples](https://github.com/techyian/MMALSharp/wiki/Advanced-Examples)
