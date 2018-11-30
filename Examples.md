@@ -1,7 +1,6 @@
 ## Contents
 
 1. <a href="#Image-Capture">Image capture</a>
-1. <a href="#Rapid-Image-Capture">Rapid image capture</a>
 1. <a href="#Raw-Image-Capture">Raw image capture</a>
 1. <a href="#Timelapse-Mode">Timelapse mode</a>
 1. <a href="#Timeout-Mode">Timeout mode</a>
@@ -12,11 +11,6 @@
 1. <a href="#Resizer-Component">Resizer component</a>
 1. <a href="#Splitter-Component">Splitter component</a>
 1. <a href="#Print-Pipeline">Print pipeline</a>
-1. <a href="#Encode-Decode-Image-FileStream">Encode / Decode from FileStream - Image</a>
-1. <a href="#Static-Overlay">Static render overlay</a>
-1. <a href="#RTMP-Streaming">FFmpeg - RTMP streaming</a>
-1. <a href="#Raw-Video-Convert">FFmpeg - Raw video convert</a>
-1. <a href="#Images-To-Video">FFmpeg - Images to video</a>
 
 ## Notes
 
