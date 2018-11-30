@@ -1,0 +1,162 @@
+## Contents
+
+1. <a href="#Sharpen">Sharpen</a>
+1. <a href="#Edge-Detection">Edge Detection</a>
+1. <a href="#Gaussian-Blur">Gaussian Blur</a>
+1. <a href="#Bayer-Metadata">Strip Bayer metadata</a>
+
+Most of the image processing techniques available currently in MMALSharp are based on Matrix Convolutions which can be found on [Wikipedia](https://en.wikipedia.org/wiki/Kernel_(image_processing)).
+
+<a name='Sharpen'/>
+
+## Sharpen
+
+```csharp
+public async Task TakePictureManual()
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+    using (var imgEncoder = new MMALImageEncoder(imgCaptureHandler))
+    using (var nullSink = new MMALNullSinkComponent())
+    {
+        cam.ConfigureCameraSettings();
+        
+        // Create our component pipeline.         
+        imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+                
+        cam.Camera.StillPort.ConnectTo(imgEncoder);                    
+        cam.Camera.PreviewPort.ConnectTo(nullSink);
+        
+        imgCaptureHandler.Manipulate(context =>
+        {
+            context.Apply(new SharpenProcessor());
+        }, new ImageContext(MMALCameraConfig.StillResolution, PixelFormat.Format24bppRgb, false));
+        
+        // Camera warm up time
+        await Task.Delay(2000);        
+        await cam.ProcessAsync(cam.Camera.StillPort);
+    }
+
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
+
+```
+
+<a name='Edge-Detection'/>
+
+## Edge Detection
+
+There are 3 modes available which provide different _strengths_ of Edge Detection: `EDStrength.Low`, `EDStrength.Medium` and `EDStrength.High`.
+
+```csharp
+public async Task TakePictureManual()
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+    using (var imgEncoder = new MMALImageEncoder(imgCaptureHandler))
+    using (var nullSink = new MMALNullSinkComponent())
+    {
+        cam.ConfigureCameraSettings();
+        
+        // Create our component pipeline.         
+        imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+                
+        cam.Camera.StillPort.ConnectTo(imgEncoder);                    
+        cam.Camera.PreviewPort.ConnectTo(nullSink);
+        
+        imgCaptureHandler.Manipulate(context =>
+        {
+            context.Apply(new EdgeDetection(EDStrength.High));
+        }, new ImageContext(MMALCameraConfig.StillResolution, PixelFormat.Format24bppRgb, false));
+        
+        // Camera warm up time
+        await Task.Delay(2000);        
+        await cam.ProcessAsync(cam.Camera.StillPort);
+    }
+
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
+
+```
+
+<a name='Gaussian-Blur'/>
+
+## Gaussian Blur
+
+As per the Matrices available on the Wikipedia page, MMALSharp provides functionality for a 3x3 or 5x5 Gaussian Blur matrix convolution.
+
+```csharp
+public async Task TakePictureManual()
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+    using (var imgEncoder = new MMALImageEncoder(imgCaptureHandler))
+    using (var nullSink = new MMALNullSinkComponent())
+    {
+        cam.ConfigureCameraSettings();
+        
+        // Create our component pipeline.         
+        imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+                
+        cam.Camera.StillPort.ConnectTo(imgEncoder);                    
+        cam.Camera.PreviewPort.ConnectTo(nullSink);
+        
+        imgCaptureHandler.Manipulate(context =>
+        {
+            context.Apply(new GaussianProcessor(GaussianMatrix.Matrix3x3));
+        }, new ImageContext(MMALCameraConfig.StillResolution, PixelFormat.Format24bppRgb, false));
+        
+        // Camera warm up time
+        await Task.Delay(2000);        
+        await cam.ProcessAsync(cam.Camera.StillPort);
+    }
+
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
+
+```
+
+<a name='Bayer-Metadata'/>
+
+## Strip Bayer Metadata
+
+Use the following example to get raw access to the Bayer metadata produced with a JPEG frame. Ensure you pass in the correct camera version to the `BayerMetaProcessor` constructor, either `CameraVersion.OV5647` or `CameraVersion.IMX219`.
+
+```csharp
+public async Task TakePictureManual()
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+    using (var imgEncoder = new MMALImageEncoder(imgCaptureHandler, true))
+    using (var nullSink = new MMALNullSinkComponent())
+    {
+        cam.ConfigureCameraSettings();
+        
+        // Create our component pipeline.         
+        imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+                
+        cam.Camera.StillPort.ConnectTo(imgEncoder);                    
+        cam.Camera.PreviewPort.ConnectTo(nullSink);
+        
+        imgCaptureHandler.Manipulate(context =>
+        {
+            context.Apply(new BayerMetaProcessor(CameraVersion.OV5647));
+        }, new ImageContext(MMALCameraConfig.StillResolution, PixelFormat.Format24bppRgb, false));
+        
+        // Camera warm up time
+        await Task.Delay(2000);        
+        await cam.ProcessAsync(cam.Camera.StillPort);
+    }
+
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
+
+```
