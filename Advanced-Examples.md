@@ -1,7 +1,7 @@
 ## Contents
 
 1. <a href="#Rapid-Image-Capture">Rapid image capture</a>
-1. <a href="#Encode-Decode-Image-FileStream">Encode / Decode from FileStream - Image</a>
+1. <a href="#Encode-Decode-Image-FileStream">Encode / Decode from Stream - Image</a>
 1. <a href="#Static-Overlay">Static render overlay</a>
 1. <a href="#RTMP-Streaming">FFmpeg - RTMP streaming</a>
 1. <a href="#Raw-Video-Convert">FFmpeg - Raw video convert</a>
@@ -56,9 +56,9 @@ public async Task TakePictureFromVideoPort()
 
 <a name='Encode-Decode-Image-FileStream'/>
 
-## Encode / Decode from FileStream - Image
+## Encode / Decode from Stream - Image
 
-MMALSharp provides the ability to encode/decode images fed from FileStreams. It supports GIF, BMP, JPEG and PNG file formats, and decoding must be carried out to the following:
+MMALSharp provides the ability to encode/decode images fed from Streams. It supports GIF, BMP, JPEG and PNG file formats, and decoding must be carried out to the following:
 
 + JPEG -> YUV420/422 (I420/422)
 + GIF -> RGB565 (RGB16)
