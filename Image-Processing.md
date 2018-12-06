@@ -31,7 +31,7 @@ public async Task TakePictureManual()
         imgCaptureHandler.Manipulate(context =>
         {
             context.Apply(new SharpenProcessor());
-        }, new ImageContext(MMALCameraConfig.StillResolution, PixelFormat.Format24bppRgb, false));
+        }, new ImageContext(MMALCameraConfig.StillResolution));
         
         // Camera warm up time
         await Task.Delay(2000);        
@@ -70,7 +70,7 @@ public async Task TakePictureManual()
         imgCaptureHandler.Manipulate(context =>
         {
             context.Apply(new EdgeDetection(EDStrength.High));
-        }, new ImageContext(MMALCameraConfig.StillResolution, PixelFormat.Format24bppRgb, false));
+        }, new ImageContext(MMALCameraConfig.StillResolution));
         
         // Camera warm up time
         await Task.Delay(2000);        
@@ -109,7 +109,7 @@ public async Task TakePictureManual()
         imgCaptureHandler.Manipulate(context =>
         {
             context.Apply(new GaussianProcessor(GaussianMatrix.Matrix3x3));
-        }, new ImageContext(MMALCameraConfig.StillResolution, PixelFormat.Format24bppRgb, false));
+        }, new ImageContext(MMALCameraConfig.StillResolution));
         
         // Camera warm up time
         await Task.Delay(2000);        
@@ -148,7 +148,7 @@ public async Task TakePictureManual()
         imgCaptureHandler.Manipulate(context =>
         {
             context.Apply(new BayerMetaProcessor(CameraVersion.OV5647));
-        }, new ImageContext(MMALCameraConfig.StillResolution, PixelFormat.Format24bppRgb, false));
+        }, new ImageContext(MMALCameraConfig.StillResolution));
         
         // Camera warm up time
         await Task.Delay(2000);        
