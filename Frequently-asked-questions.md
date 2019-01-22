@@ -6,3 +6,7 @@ The videos produced by the MMAL Video Encoder component are in a raw format i.e.
 
 `vlc --demux=mjpeg /path/to/your/video.mjpeg`
 `vlc --demux=h264 /path/to/your/video.avi`
+
+### Video renderer not working with OpenGL driver
+
+You will experience issues when using the Video renderer if you have the OpenGL driver enabled. Firstly, it won't display anything to the HDMI output, and second you will likely cause your Pi to freeze. If you intend on using the Video renderer, please use the legacy (non-GL) desktop environment.
