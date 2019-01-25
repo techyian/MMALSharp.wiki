@@ -2,6 +2,7 @@
 
 1. <a href="#Rapid-Image-Capture">Rapid image capture</a>
 1. <a href="#Encode-Decode-Image-FileStream">Encode / Decode from Stream - Image</a>
+1. <a href="#Encode-Decode-Video-FileStream">Encode / Decode from Stream - Video</a>
 1. <a href="#Static-Overlay">Static render overlay</a>
 1. <a href="#RTMP-Streaming">FFmpeg - RTMP streaming</a>
 1. <a href="#Raw-Video-Convert">FFmpeg - Raw video convert</a>
