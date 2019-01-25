@@ -33,8 +33,10 @@ public async Task TakePictureFromVideoPort()
     {
         cam.ConfigureCameraSettings();
         
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 90);
+
         // Create our component pipeline.         
-        imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.I420, 90);
+        imgEncoder.ConfigureOutputPort(portConfig);
                 
         cam.Camera.VideoPort.ConnectTo(splitter);
         splitter.Outputs[0].ConnectTo(imgEncoder);                    
@@ -75,9 +77,12 @@ public async Task EncodeFromFilestream()
     using (var imgCaptureHandler = new TransformStreamCaptureHandler(stream, "/home/pi/images/", "raw"))                
     using (var imgEncoder = new MMALImageFileEncoder(imgCaptureHandler))
     {
+        var inputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, 2560, 1920, 0, 0, 0, true, null);
+        var outputPortConfig = new MMALPortConfig(MMALEncoding.BMP, MMALEncoding.I420, 2560, 1920, 0, 0, 0, true, null);
+
         // Create our component pipeline.
-        imgEncoder.ConfigureInputPort(MMALEncoding.I420, null, 2592, 1944)
-                  .ConfigureOutputPort(MMALEncoding.BMP, MMALEncoding.I420, 90, zeroCopy: true);
+        imgEncoder.ConfigureInputPort(inputPortConfig)
+                  .ConfigureOutputPort(outputPortConfig);
 
         await imgEncoder.Convert();
         Console.WriteLine("Finished");
@@ -100,9 +105,12 @@ public async Task DecodeFromFilestream()
     using (var imgCaptureHandler = new TransformStreamCaptureHandler(stream, "/home/pi/images/", "raw"))                
     using (var imgDecoder = new MMALImageFileDecoder(imgCaptureHandler))
     {
+        var inputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 2560, 1920, 0, 0, 0, true, null);
+        var outputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, 2560, 1920, 0, 0, 0, true, null);
+
         // Create our component pipeline.
-        imgDecoder.ConfigureInputPort(MMALEncoding.JPEG, null)
-                  .ConfigureOutputPort(MMALEncoding.I420, null, 90, zeroCopy: true);
+        imgDecoder.ConfigureInputPort(inputPortConfig)
+                  .ConfigureOutputPort(outputPortConfig);
 
         await imgDecoder.Convert();
         Console.WriteLine("Finished");
@@ -112,6 +120,67 @@ public async Task DecodeFromFilestream()
     cam.Cleanup();
 }
 
+```
+
+<a name='Encode-Decode-Video-FileStream'/>
+
+## Encode / Decode from Stream - Video
+
+You can also encode and decode video files fed from streams in MMALSharp.
+
+**Encode**
+
+```csharp
+public async Task EncodeVideoFromFilestream()
+{
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var stream = File.OpenRead("/home/pi/videos/decoded_rgb.raw"))
+    using (var vidCaptureHandler = new TransformStreamCaptureHandler(stream, "/home/pi/videos/", "h264"))
+    using (var vidEncoder = new MMALVideoFileEncoder(vidCaptureHandler))
+    {
+        var inputPortConfig = new MMALPortConfig(MMALEncoding.RGB16, null, 1280, 720, 25, 0, 1300000, true, null);
+        var outputPortConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.RGB16, 1280, 720, 25, 0, 1300000, true, null);
+
+        // Create our component pipeline.
+        vidEncoder.ConfigureInputPort(inputPortConfig)
+                  .ConfigureOutputPort(outputPortConfig);
+
+        await vidEncoder.Convert();
+        Console.WriteLine("Finished");
+    }
+
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
+
+```
+
+**Decode**
+
+```csharp
+public async Task DecodeVideoFromFilestream()
+{
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var stream = File.OpenRead("/home/pi/videos/test.h264"))
+    using (var vidCaptureHandler = new TransformStreamCaptureHandler(stream, "/home/pi/videos/", "raw"))
+    using (var vidDecoder = new MMALVideoFileDecoder(vidCaptureHandler))
+    {
+        var inputPortConfig = new MMALPortConfig(MMALEncoding.H264, null, 1280, 720, 25, 0, 1300000, true, null);
+        var outputPortConfig = new MMALPortConfig(MMALEncoding.RGB16, null, 1280, 720, 25, 0, 1300000, true, null);
+
+        // Create our component pipeline.
+        vidDecoder.ConfigureInputPort(inputPortConfig)
+                  .ConfigureOutputPort(outputPortConfig);
+
+        await vidDecoder.Convert();
+        Console.WriteLine("Finished");
+    }
+
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
 ```
 
 <a name='Static-Overlay'/>
@@ -164,8 +233,10 @@ public async Task StaticOverlayExample()
         overlay.ConfigureRenderer();
         overlay.UpdateOverlay();
              
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 90);
+
         //Create our component pipeline.  
-        imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.I420, 90);
+        imgEncoder.ConfigureOutputPort(portConfig);
                 
         cam.Camera.StillPort.ConnectTo(imgEncoder);
         cam.Camera.PreviewPort.ConnectTo(video);
@@ -199,8 +270,10 @@ public async Task FFmpegRTMPStreaming()
     {
         cam.ConfigureCameraSettings(); 
 
+        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 25, 10, MMALVideoEncoder.MaxBitrateLevel4, null);
+
         // Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25Mb/s.
-        vidEncoder.ConfigureOutputPort(0, MMALEncoding.H264, MMALEncoding.I420, 0, 25000000);
+        vidEncoder.ConfigureOutputPort(portConfig);
 
         cam.Camera.VideoPort.ConnectTo(vidEncoder);
         cam.Camera.PreviewPort.ConnectTo(renderer);
@@ -248,7 +321,10 @@ public async Task FFmpegRawVideoConvert()
     {
         cam.ConfigureCameraSettings(); 
 
-        vidEncoder.ConfigureOutputPort(0, MMALEncoding.H264, MMALEncoding.I420, 0, 25000000);
+        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 25, 10, MMALVideoEncoder.MaxBitrateLevel4, null);
+
+        // Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25Mb/s.
+        vidEncoder.ConfigureOutputPort(portConfig);
 
         cam.Camera.VideoPort.ConnectTo(vidEncoder);
         cam.Camera.PreviewPort.ConnectTo(renderer);
