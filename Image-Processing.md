@@ -22,8 +22,10 @@ public async Task TakePictureManual()
     {
         cam.ConfigureCameraSettings();
         
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+
         // Create our component pipeline.         
-        imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+        imgEncoder.ConfigureOutputPort(portConfig);
                 
         cam.Camera.StillPort.ConnectTo(imgEncoder);                    
         cam.Camera.PreviewPort.ConnectTo(nullSink);
@@ -61,8 +63,10 @@ public async Task TakePictureManual()
     {
         cam.ConfigureCameraSettings();
         
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+
         // Create our component pipeline.         
-        imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+        imgEncoder.ConfigureOutputPort(portConfig);
                 
         cam.Camera.StillPort.ConnectTo(imgEncoder);                    
         cam.Camera.PreviewPort.ConnectTo(nullSink);
@@ -100,8 +104,10 @@ public async Task TakePictureManual()
     {
         cam.ConfigureCameraSettings();
         
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+
         // Create our component pipeline.         
-        imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+        imgEncoder.ConfigureOutputPort(portConfig);
                 
         cam.Camera.StillPort.ConnectTo(imgEncoder);                    
         cam.Camera.PreviewPort.ConnectTo(nullSink);
@@ -139,8 +145,10 @@ public async Task TakePictureManual()
     {
         cam.ConfigureCameraSettings();
         
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+
         // Create our component pipeline.         
-        imgEncoder.ConfigureOutputPort(0, MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+        imgEncoder.ConfigureOutputPort(portConfig);
                 
         cam.Camera.StillPort.ConnectTo(imgEncoder);                    
         cam.Camera.PreviewPort.ConnectTo(nullSink);
