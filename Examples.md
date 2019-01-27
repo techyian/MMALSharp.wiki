@@ -169,7 +169,7 @@ public async Task TakeVideoHelper()
 {                        
     MMALCamera cam = MMALCamera.Instance;
 
-    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "avi"))        
+    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "h264"))        
     {    
         var cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
         // Take video for 3 minutes.
@@ -188,7 +188,7 @@ public async Task TakeVideoManual()
 {                        
     MMALCamera cam = MMALCamera.Instance;
 
-    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "avi"))
+    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "h264"))
     using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler))
     using (var renderer = new MMALVideoRenderer())
     {
@@ -233,7 +233,7 @@ public async Task TakeSegmentedVideo()
                  
     MMALCamera cam = MMALCamera.Instance;
 
-    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "avi"))
+    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "h264"))
     using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler, null, new Split { Mode = TimelapseMode.Second, Value = 30 }))
     using (var renderer = new MMALVideoRenderer())
     {
@@ -274,7 +274,7 @@ public async Task QuantizationParameterExample()
 {                        
     MMALCamera cam = MMALCamera.Instance;
 
-    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "avi"))
+    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "h264"))
     using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler))
     using (var renderer = new MMALVideoRenderer())
     {
@@ -351,7 +351,7 @@ public async Task ChangeVideoEncodingType()
 {                        
     MMALCamera cam = MMALCamera.Instance;
 
-    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "avi"))
+    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "h264"))
     using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler))
     using (var renderer = new MMALVideoRenderer())
     {
@@ -441,10 +441,10 @@ public async Task SplitterComponentExample()
 {                        
     MMALCamera cam = MMALCamera.Instance;
 
-    using (var handler = new VideoStreamCaptureHandler("/home/pi/video/", "avi"))
-    using (var handler2 = new VideoStreamCaptureHandler("/home/pi/video/", "avi"))
-    using (var handler3 = new VideoStreamCaptureHandler("/home/pi/video/", "avi"))
-    using (var handler4 = new VideoStreamCaptureHandler("/home/pi/video/", "avi"))
+    using (var handler = new VideoStreamCaptureHandler("/home/pi/video/", "h264"))
+    using (var handler2 = new VideoStreamCaptureHandler("/home/pi/video/", "h264"))
+    using (var handler3 = new VideoStreamCaptureHandler("/home/pi/video/", "h264"))
+    using (var handler4 = new VideoStreamCaptureHandler("/home/pi/video/", "h264"))
     using (var splitter = new MMALSplitterComponent(null))
     using (var vidEncoder = new MMALVideoEncoder(handler))
     using (var vidEncoder2 = new MMALVideoEncoder(handler2))
@@ -506,7 +506,7 @@ public async Task VideoAndImages()
     MMALCamera cam = MMALCamera.Instance;
 
     using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
-    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "avi"))
+    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "h264"))
     using (var splitter = new MMALSplitterComponent(null))
     using (var imgEncoder = new MMALImageEncoder(imgCaptureHandler, continuousCapture: true))
     using (var vidEncoder = new MMALVideoEncoder(vidCaptureHandler))
