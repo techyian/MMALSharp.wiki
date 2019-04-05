@@ -1,6 +1,9 @@
 ## Contents
 
 1. <a href="#Rapid-Image-Capture">Rapid image capture</a>
+1. <a href="#Video-From-Resizer">Raw video from resizer</a>
+1. <a href="#Video-From-Splitter">Raw video from splitter</a>
+1. <a href="#Video-From-Resizer-With-Splitter">Raw video from resizer with splitter component</a>
 1. <a href="#Encode-Decode-Image-FileStream">Encode / Decode from Stream - Image</a>
 1. <a href="#Encode-Decode-Video-FileStream">Encode / Decode from Stream - Video</a>
 1. <a href="#Static-Overlay">Static render overlay</a>
@@ -55,6 +58,167 @@ public async Task TakePictureFromVideoPort()
     // Only call when you no longer require the camera, i.e. on app shutdown.
     cam.Cleanup();
 }
+```
+
+<a name='Video-From-Resizer'/>
+
+## Raw video capture from resizer component
+
+*Available in v0.5.1*
+
+The resizer component can adjust the resolution coming from the camera's video port, allowing you to record raw YUV420 frames. The resizer component accepts an optional Port Type to specify what type of port you want to use on the resizer's output. In the example below, we're passing in a `VideoPort` type which as the name suggests, is specifically used for video capture; if no type is passed in, the resizer will default to using `StillPort` for still image captures.
+
+```csharp
+public async Task RecordVideoDirectlyFromResizer()
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/tests", "raw"))
+    using (var resizer = new MMALResizerComponent(vidCaptureHandler, typeof(VideoPort)))
+    using (var preview = new MMALVideoRenderer())
+    {
+        cam.ConfigureCameraSettings();
+    
+        // Use the resizer to resize 1080p to 640x480.
+        var portConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, false, null);
+
+        resizer.ConfigureOutputPort(portConfig);
+
+        // Create our component pipeline.         
+        cam.Camera.VideoPort
+            .ConnectTo(resizer);
+        cam.Camera.PreviewPort
+            .ConnectTo(preview);
+
+        // Camera warm up time
+        await Task.Delay(2000);
+
+        CancellationTokenSource cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+
+        // Record video for 20 seconds
+        await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
+    }
+    
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
+
+```
+
+<a name='Video-From-Splitter'/>
+
+## Raw video capture from splitter component
+
+*Available in v0.5.1*
+
+The splitter component can also be used to record raw video frames. The splitter component accepts an optional Port Type to specify what type of port you want to use on <u>all</u> of the splitter's output ports. In the example below, we're passing in a `VideoPort` type which as the name suggests, is specifically used for video capture; if no type is passed in, the splitter will simply act as a pass-through component.
+
+```csharp
+public async Task RecordVideoDirectlyFromSplitter()
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/tests", "raw"))
+    using (var vidCaptureHandler2 = new VideoStreamCaptureHandler("/home/pi/videos/tests", "raw"))
+    using (var vidCaptureHandler3 = new VideoStreamCaptureHandler("/home/pi/videos/tests", "raw"))
+    using (var vidCaptureHandler4 = new VideoStreamCaptureHandler("/home/pi/videos/tests", "raw"))
+    using (var preview = new MMALVideoRenderer())
+    using (var splitter = new MMALSplitterComponent(new[] { vidCaptureHandler, vidCaptureHandler2, vidCaptureHandler3, vidCaptureHandler4 }, typeof(VideoPort)))
+    {
+        cam.ConfigureCameraSettings();
+    
+        var splitterPortConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 0, 0, 0, null);
+
+        // Create our component pipeline.         
+        splitter.ConfigureInputPort(MMALEncoding.OPAQUE, MMALEncoding.I420, Fixture.MMALCamera.Camera.VideoPort);
+        splitter.ConfigureOutputPort(0, splitterPortConfig);
+        splitter.ConfigureOutputPort(1, splitterPortConfig);
+        splitter.ConfigureOutputPort(2, splitterPortConfig);
+        splitter.ConfigureOutputPort(3, splitterPortConfig);
+        
+        cam.Camera.VideoPort.ConnectTo(splitter);
+        cam.Camera.PreviewPort.ConnectTo(preview);
+
+        // Camera warm up time
+        await Task.Delay(2000);
+
+        CancellationTokenSource cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+
+        // Record video for 20 seconds
+        await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
+    }
+    
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
+
+```
+
+<a name='Video-From-Resizer-With-Splitter'/>
+
+## Raw video from resizer with splitter component
+
+*Available in v0.5.1*
+
+You can combine both previous examples into one by using the resizer component with the splitter. By combining the components, you can potentially resize up to 4 separate raw video streams which adds a lot of flexibility to your application.
+
+```csharp
+public async Task RecordVideoDirectlyFromResizerWithSplitterComponent()
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/tests", "raw"))
+    using (var vidCaptureHandler2 = new VideoStreamCaptureHandler("/home/pi/videos/tests", "raw"))
+    using (var vidCaptureHandler3 = new VideoStreamCaptureHandler("/home/pi/videos/tests", "raw"))
+    using (var vidCaptureHandler4 = new VideoStreamCaptureHandler("/home/pi/videos/tests", "raw"))
+    using (var preview = new MMALVideoRenderer())
+    using (var splitter = new MMALSplitterComponent())
+    using (var resizer = new MMALResizerComponent(vidCaptureHandler, typeof(VideoPort)))
+    using (var resizer2 = new MMALResizerComponent(vidCaptureHandler2, typeof(VideoPort)))
+    using (var resizer3 = new MMALResizerComponent(vidCaptureHandler3, typeof(VideoPort)))
+    using (var resizer4 = new MMALResizerComponent(vidCaptureHandler4, typeof(VideoPort)))
+    {
+        cam.ConfigureCameraSettings();
+    
+        var splitterPortConfig = new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420, 0, 0, 0, null);
+
+        var portConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 1024, 768, 0, 0, 0, false, DateTime.Now.AddSeconds(20));
+        var portConfig2 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 800, 600, 0, 0, 0, false, DateTime.Now.AddSeconds(20));
+        var portConfig3 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, false, DateTime.Now.AddSeconds(15));
+        var portConfig4 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 320, 240, 0, 0, 0, false, DateTime.Now.AddSeconds(20));
+
+        // Create our component pipeline.         
+        splitter.ConfigureInputPort(MMALEncoding.OPAQUE, MMALEncoding.I420, Fixture.MMALCamera.Camera.VideoPort);
+        splitter.ConfigureOutputPort(0, splitterPortConfig);
+        splitter.ConfigureOutputPort(1, splitterPortConfig);
+        splitter.ConfigureOutputPort(2, splitterPortConfig);
+        splitter.ConfigureOutputPort(3, splitterPortConfig);
+        
+        resizer.ConfigureOutputPort(portConfig);
+        resizer2.ConfigureOutputPort(portConfig2);
+        resizer3.ConfigureOutputPort(portConfig3);
+        resizer4.ConfigureOutputPort(portConfig4);
+
+        // Create our component pipeline.         
+        cam.Camera.VideoPort.ConnectTo(splitter);
+
+        splitter.Outputs[0].ConnectTo(resizer);
+        splitter.Outputs[1].ConnectTo(resizer2);
+        splitter.Outputs[2].ConnectTo(resizer3);
+        splitter.Outputs[3].ConnectTo(resizer4);
+
+        cam.Camera.PreviewPort.ConnectTo(preview);
+
+        // Camera warm up time
+        await Task.Delay(2000);
+
+        await cam.ProcessAsync(cam.Camera.VideoPort);
+    }
+    
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
+
 ```
 
 <a name='Encode-Decode-Image-FileStream'/>
