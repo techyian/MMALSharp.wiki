@@ -5,7 +5,18 @@ _Confession: This is largely a place where I can dump info I've learned about MM
 The videos produced by the MMAL Video Encoder component are in a raw format i.e. they are not within a H.264/MJPEG container. There is a fair bit of info surrounding this on the web, but in order to successfully open a video file produced by MMALSharp, you can do the following:
 
 `vlc --demux=mjpeg /path/to/your/video.mjpeg`
-`vlc --demux=h264 /path/to/your/video.avi`
+`vlc --demux=h264 /path/to/your/video.h264`
+
+### H.264 videos played through VLC show pixelated artifacts and appear to drop frames
+
+As the Raspberry Pi camera produces a H.264 elementary stream and is stored in a containerless format, some media players have issues playing the video correctly. I've noticed VLC to be one of those players. In order to work around this, try converting the video to a container format such as MKV:
+
+```
+sudo apt-get install mkvtoolnix
+mkvmerge test.h264 -o test.mkv
+```
+
+Where `test.h264` is the name of your video file. I've seen good results with this.
 
 ### Video renderer not working with OpenGL driver
 
