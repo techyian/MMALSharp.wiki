@@ -130,7 +130,7 @@ public async Task RecordVideoDirectlyFromSplitter()
         var splitterPortConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 0, 0, 0, null);
 
         // Create our component pipeline.         
-        splitter.ConfigureInputPort(MMALEncoding.OPAQUE, MMALEncoding.I420, Fixture.MMALCamera.Camera.VideoPort);
+        splitter.ConfigureInputPort(MMALEncoding.OPAQUE, MMALEncoding.I420, cam.Camera.VideoPort);
         splitter.ConfigureOutputPort(0, splitterPortConfig);
         splitter.ConfigureOutputPort(1, splitterPortConfig);
         splitter.ConfigureOutputPort(2, splitterPortConfig);
@@ -188,7 +188,7 @@ public async Task RecordVideoDirectlyFromResizerWithSplitterComponent()
         var portConfig4 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 320, 240, 0, 0, 0, false, DateTime.Now.AddSeconds(20));
 
         // Create our component pipeline.         
-        splitter.ConfigureInputPort(MMALEncoding.OPAQUE, MMALEncoding.I420, Fixture.MMALCamera.Camera.VideoPort);
+        splitter.ConfigureInputPort(MMALEncoding.OPAQUE, MMALEncoding.I420, cam.Camera.VideoPort);
         splitter.ConfigureOutputPort(0, splitterPortConfig);
         splitter.ConfigureOutputPort(1, splitterPortConfig);
         splitter.ConfigureOutputPort(2, splitterPortConfig);
