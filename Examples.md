@@ -11,6 +11,7 @@
 1. <a href="#Resizer-Component">Resizer component</a>
 1. <a href="#Splitter-Component">Splitter component</a>
 1. <a href="#Print-Pipeline">Print pipeline</a>
+1. <a href="#Store-To-Memory">Store to memory</a>
 
 ## Notes
 
@@ -579,4 +580,26 @@ public async Task PrintComponentPipeline()
     cam.Cleanup();
 }
 
+```
+
+<a name='Store-To-Memory'/>
+
+## Store to memory
+
+Sometimes you may wish to gain access to the image data directly instead of saving to disk, this is especially useful when capturing raw unencoded image data from the camera directly. In this scenario, you can use either a `InMemoryCaptureHandler` (wraps a `List<byte>`) or a `MemoryStreamCaptureHandler`. 
+
+```csharp
+public async Task StoreToMemory()
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+    
+    var captureHandler = new InMemoryCaptureHandler();
+    await cam.TakeRawPicture(captureHandler);
+        
+    // Access raw unencoded output.
+    var outputFrames = captureHandler.WorkingData;
+
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
 ```
