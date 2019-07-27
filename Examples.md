@@ -87,7 +87,7 @@ public async Task TakePictureManual()
 
 ## Raw image capture from camera
 
-In this example we are capturing raw unencoded image data directly from the camera sensor. You can change the pixel format of the raw data by changing the `MMALCameraConfig.MMALStillEncoding` and `MMALCameraConfig.MMALStillSubFormat` properties.
+In this example we are capturing raw unencoded image data directly from the camera sensor. You can change the pixel format of the raw data by changing the `MMALCameraConfig.StillEncoding` and `MMALCameraConfig.StillSubFormat` properties.
 
 **Helper mode**
 
