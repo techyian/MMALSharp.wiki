@@ -60,7 +60,7 @@ When in debug mode, MMALSharp will write additional information to the logs; the
 
 If further debugging is required, you can enable the native MMAL debugging logs as seen below:
 
-1. In the /boot/config.txt file, add the following: `start_debug=1`
+1. **Raspberry Pi 3**: In the /boot/config.txt file, add the following: `start_debug=1`. **Raspberry Pi 4**: You must specify "start_file" and "fixup_file" manually in /boot/config.txt - add `start_file=start4db.elf` and `fixup_file=fixup4db.dat`.
 2. Prior to running MMALSharp, run `export VC_LOGLEVEL=mmal:trace`
 3. Capture image using MMALSharp
 4. Run `sudo vcdbg log msg` and `sudo vcdbg log assert`
