@@ -1,3 +1,8 @@
+## Revisions
+
+- v0.6 Alpha (Current)
+- v0.5
+
 ## Contents
 
 1. <a href="#Sharpen">Sharpen</a>
@@ -17,7 +22,7 @@ public async Task TakePictureManual()
     MMALCamera cam = MMALCamera.Instance;
 
     using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
-    using (var imgEncoder = new MMALImageEncoder(imgCaptureHandler))
+    using (var imgEncoder = new MMALImageEncoder())
     using (var nullSink = new MMALNullSinkComponent())
     {
         cam.ConfigureCameraSettings();
@@ -25,7 +30,7 @@ public async Task TakePictureManual()
         var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
 
         // Create our component pipeline.         
-        imgEncoder.ConfigureOutputPort(portConfig);
+        imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
                 
         cam.Camera.StillPort.ConnectTo(imgEncoder);                    
         cam.Camera.PreviewPort.ConnectTo(nullSink);
@@ -58,7 +63,7 @@ public async Task TakePictureManual()
     MMALCamera cam = MMALCamera.Instance;
 
     using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
-    using (var imgEncoder = new MMALImageEncoder(imgCaptureHandler))
+    using (var imgEncoder = new MMALImageEncoder())
     using (var nullSink = new MMALNullSinkComponent())
     {
         cam.ConfigureCameraSettings();
@@ -66,7 +71,7 @@ public async Task TakePictureManual()
         var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
 
         // Create our component pipeline.         
-        imgEncoder.ConfigureOutputPort(portConfig);
+        imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
                 
         cam.Camera.StillPort.ConnectTo(imgEncoder);                    
         cam.Camera.PreviewPort.ConnectTo(nullSink);
@@ -99,7 +104,7 @@ public async Task TakePictureManual()
     MMALCamera cam = MMALCamera.Instance;
 
     using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
-    using (var imgEncoder = new MMALImageEncoder(imgCaptureHandler))
+    using (var imgEncoder = new MMALImageEncoder())
     using (var nullSink = new MMALNullSinkComponent())
     {
         cam.ConfigureCameraSettings();
@@ -107,7 +112,7 @@ public async Task TakePictureManual()
         var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
 
         // Create our component pipeline.         
-        imgEncoder.ConfigureOutputPort(portConfig);
+        imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
                 
         cam.Camera.StillPort.ConnectTo(imgEncoder);                    
         cam.Camera.PreviewPort.ConnectTo(nullSink);
@@ -140,7 +145,7 @@ public async Task TakePictureManual()
     MMALCamera cam = MMALCamera.Instance;
 
     using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
-    using (var imgEncoder = new MMALImageEncoder(imgCaptureHandler, true))
+    using (var imgEncoder = new MMALImageEncoder(true))
     using (var nullSink = new MMALNullSinkComponent())
     {
         cam.ConfigureCameraSettings();
@@ -148,7 +153,7 @@ public async Task TakePictureManual()
         var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
 
         // Create our component pipeline.         
-        imgEncoder.ConfigureOutputPort(portConfig);
+        imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
                 
         cam.Camera.StillPort.ConnectTo(imgEncoder);                    
         cam.Camera.PreviewPort.ConnectTo(nullSink);
