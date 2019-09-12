@@ -301,6 +301,7 @@ public async Task DecodeFromFilestream()
 
 You can also connect encoder components to decoder components and process as a single operation.
 
+```csharp
 public async Task DecodeThenEncodeImageFromFilestream()
 {
     MMALStandalone standalone = MMALStandalone.Instance;
