@@ -71,7 +71,7 @@ public async Task TakePictureFromVideoPort()
 
 *Available in v0.5.1*
 
-The resizer component can adjust the resolution coming from the camera's video port, allowing you to record raw YUV420 frames. The resizer component accepts an optional Port Type to specify what type of port you want to use on the resizer's output. In the example below, we're passing in a `VideoPort` type which as the name suggests, is specifically used for video capture; if no type is passed in, the resizer will default to using `StillPort` for still image captures.
+The resizer component can adjust the resolution coming from the camera's video port, allowing you to record raw YUV420 frames. By passing `VideoPort` to the generic constraint on `ConfigureOutputPort`, we tell MMALSharp to use VideoPort behaviour on the resizer's output. By default, the resizer uses StillPort behaviour and would not work in this scenario.
 
 ```csharp
 public async Task RecordVideoDirectlyFromResizer()
@@ -116,7 +116,7 @@ public async Task RecordVideoDirectlyFromResizer()
 
 *Available in v0.5.1*
 
-The splitter component can also be used to record raw video frames. The splitter component accepts an optional Port Type to specify what type of port you want to use on <u>all</u> of the splitter's output ports. In the example below, we're passing in a `VideoPort` type which as the name suggests, is specifically used for video capture; if no type is passed in, the splitter will simply act as a pass-through component.
+The splitter component can also be used to record raw video frames. As seen with the resizer example above, we can pass `VideoPort` as a generic constraint to the `ConfigureOutputPort` method, instructing MMALSharp to use VideoPort behaviour for the splitter's output port. If no type is passed in, the splitter will simply act as a pass-through component.
 
 ```csharp
 public async Task RecordVideoDirectlyFromSplitter()
