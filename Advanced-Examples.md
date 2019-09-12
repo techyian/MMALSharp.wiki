@@ -79,7 +79,7 @@ public async Task RecordVideoDirectlyFromResizer()
     MMALCamera cam = MMALCamera.Instance;
 
     using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/tests", "raw"))
-    using (var resizer = new MMALResizerComponent(typeof(VideoPort)))
+    using (var resizer = new MMALResizerComponent())
     using (var preview = new MMALVideoRenderer())
     {
         cam.ConfigureCameraSettings();
@@ -87,7 +87,7 @@ public async Task RecordVideoDirectlyFromResizer()
         // Use the resizer to resize 1080p to 640x480.
         var portConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, false, null);
 
-        resizer.ConfigureOutputPort(portConfig, vidCaptureHandler);
+        resizer.ConfigureOutputPort<VideoPort>(0, portConfig, vidCaptureHandler);
 
         // Create our component pipeline.         
         cam.Camera.VideoPort
@@ -128,18 +128,18 @@ public async Task RecordVideoDirectlyFromSplitter()
     using (var vidCaptureHandler3 = new VideoStreamCaptureHandler("/home/pi/videos/tests", "raw"))
     using (var vidCaptureHandler4 = new VideoStreamCaptureHandler("/home/pi/videos/tests", "raw"))
     using (var preview = new MMALVideoRenderer())
-    using (var splitter = new MMALSplitterComponent(typeof(VideoPort)))
+    using (var splitter = new MMALSplitterComponent())
     {
         cam.ConfigureCameraSettings();
     
         var splitterPortConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 0, 0, null);
 
         // Create our component pipeline.         
-        splitter.ConfigureInputPort( new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420), cam.Camera.VideoPort, null);
-        splitter.ConfigureOutputPort(0, splitterPortConfig, vidCaptureHandler);
-        splitter.ConfigureOutputPort(1, splitterPortConfig, vidCaptureHandler2);
-        splitter.ConfigureOutputPort(2, splitterPortConfig, vidCaptureHandler3);
-        splitter.ConfigureOutputPort(3, splitterPortConfig, vidCaptureHandler4);
+        splitter.ConfigureInputPort(new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420), cam.Camera.VideoPort, null);
+        splitter.ConfigureOutputPort<VideoPort>(0, splitterPortConfig, vidCaptureHandler);
+        splitter.ConfigureOutputPort<VideoPort>(1, splitterPortConfig, vidCaptureHandler2);
+        splitter.ConfigureOutputPort<VideoPort>(2, splitterPortConfig, vidCaptureHandler3);
+        splitter.ConfigureOutputPort<VideoPort>(3, splitterPortConfig, vidCaptureHandler4);
         
         cam.Camera.VideoPort.ConnectTo(splitter);
         cam.Camera.PreviewPort.ConnectTo(preview);
@@ -178,10 +178,10 @@ public async Task RecordVideoDirectlyFromResizerWithSplitterComponent()
     using (var vidCaptureHandler4 = new VideoStreamCaptureHandler("/home/pi/videos/tests", "raw"))
     using (var preview = new MMALVideoRenderer())
     using (var splitter = new MMALSplitterComponent())
-    using (var resizer = new MMALResizerComponent(typeof(VideoPort)))
-    using (var resizer2 = new MMALResizerComponent(typeof(VideoPort)))
-    using (var resizer3 = new MMALResizerComponent(typeof(VideoPort)))
-    using (var resizer4 = new MMALResizerComponent(typeof(VideoPort)))
+    using (var resizer = new MMALResizerComponent())
+    using (var resizer2 = new MMALResizerComponent())
+    using (var resizer3 = new MMALResizerComponent())
+    using (var resizer4 = new MMALResizerComponent())
     {
         cam.ConfigureCameraSettings();
     
@@ -199,10 +199,10 @@ public async Task RecordVideoDirectlyFromResizerWithSplitterComponent()
         splitter.ConfigureOutputPort(2, splitterPortConfig, null);
         splitter.ConfigureOutputPort(3, splitterPortConfig, null);
         
-        resizer.ConfigureOutputPort(portConfig, vidCaptureHandler);
-        resizer2.ConfigureOutputPort(portConfig2, vidCaptureHandler2);
-        resizer3.ConfigureOutputPort(portConfig3, vidCaptureHandler3);
-        resizer4.ConfigureOutputPort(portConfig4, vidCaptureHandler4);
+        resizer.ConfigureOutputPort<VideoPort>(0, portConfig, vidCaptureHandler);
+        resizer2.ConfigureOutputPort<VideoPort>(0, portConfig2, vidCaptureHandler2);
+        resizer3.ConfigureOutputPort<VideoPort>(0, portConfig3, vidCaptureHandler3);
+        resizer4.ConfigureOutputPort<VideoPort>(0, portConfig4, vidCaptureHandler4);
 
         // Create our component pipeline.         
         cam.Camera.VideoPort.ConnectTo(splitter);
@@ -255,7 +255,7 @@ public async Task EncodeFromFilestream()
 
         // Create our component pipeline.
         imgEncoder.ConfigureInputPort(inputPortConfig, inputCaptureHandler)
-            .ConfigureOutputPort<FileEncodeOutputPort>(0, outputPortConfig, outputCaptureHandler);
+                  .ConfigureOutputPort<FileEncodeOutputPort>(0, outputPortConfig, outputCaptureHandler);
 
         await standalone.ProcessAsync(imgEncoder);
         Console.WriteLine("Finished");
@@ -284,7 +284,7 @@ public async Task DecodeFromFilestream()
 
         // Create our component pipeline.
         imgDecoder.ConfigureInputPort(inputPortConfig, inputCaptureHandler)
-            .ConfigureOutputPort<FileEncodeOutputPort>(0, outputPortConfig, outputCaptureHandler);
+                  .ConfigureOutputPort<FileEncodeOutputPort>(0, outputPortConfig, outputCaptureHandler);
 
         await standalone.ProcessAsync(imgDecoder);
         Console.WriteLine("Finished");
@@ -293,6 +293,7 @@ public async Task DecodeFromFilestream()
     // Only call when you no longer require the camera, i.e. on app shutdown.
     standalone.Cleanup();
 }
+```
 
 **Encode -> Decode**
 
@@ -318,10 +319,10 @@ public async Task DecodeThenEncodeImageFromFilestream()
 
         // Create our component pipeline.
         imgDecoder.ConfigureInputPort(decoderInputPortConfig, inputCaptureHandler)
-            .ConfigureOutputPort(0, decoderOutputPortConfig, null);
+                  .ConfigureOutputPort(0, decoderOutputPortConfig, null);
 
         imgEncoder.ConfigureInputPort(encoderInputPortConfig, imgDecoder.Outputs[0], null)
-            .ConfigureOutputPort<FileEncodeOutputPort>(0, encoderOutputPortConfig, outputCaptureHandler);
+                  .ConfigureOutputPort<FileEncodeOutputPort>(0, encoderOutputPortConfig, outputCaptureHandler);
 
         imgDecoder.Outputs[0].ConnectTo(imgEncoder);
 
@@ -370,7 +371,6 @@ public async Task EncodeVideoFromFilestream()
     // Only call when you no longer require the camera, i.e. on app shutdown.
     standalone.Cleanup();
 }
-
 ```
 
 **Decode**
@@ -407,6 +407,7 @@ public async Task DecodeVideoFromFilestream()
 
 Again, you can also connect encoder components to decoder components and process as a single operation.
 
+```csharp
 public async Task DecodeThenEncodeVideoFromFilestream()
 {
     MMALStandalone standalone = MMALStandalone.Instance;
@@ -424,10 +425,10 @@ public async Task DecodeThenEncodeVideoFromFilestream()
         var encoderOutputConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 1280, 720, 25, 0, 0, true, null);
 
         imgDecoder.ConfigureInputPort(decoderInputConfig, inputCaptureHandler)
-            .ConfigureOutputPort(0, decoderOutputConfig, null);
+                  .ConfigureOutputPort(0, decoderOutputConfig, null);
 
         imgEncoder.ConfigureInputPort(encoderInputConfig, imgDecoder.Outputs[0], null)
-            .ConfigureOutputPort<FileEncodeOutputPort>(0, encoderOutputConfig, outputCaptureHandler);
+                  .ConfigureOutputPort<FileEncodeOutputPort>(0, encoderOutputConfig, outputCaptureHandler);
         
         imgDecoder.Outputs[0].ConnectTo(imgEncoder);
         
@@ -439,6 +440,7 @@ public async Task DecodeThenEncodeVideoFromFilestream()
     // Only call when you no longer require the camera, i.e. on app shutdown.
     standalone.Cleanup();
 }
+```
 
 <a name='Static-Overlay'/>
 
