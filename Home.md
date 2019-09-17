@@ -1,4 +1,4 @@
-# MMALSharp - Unofficial C# API to the Raspberry Pi Camera Module
+# MMALSharp Wiki
 
 ## Introduction
 
