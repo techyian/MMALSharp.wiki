@@ -69,7 +69,7 @@ If further debugging is required, you can enable the native MMAL debugging logs 
 
 ### Logging
 
-MMALSharp uses the NLog library to provide logging. When using MMALSharp, it will print logs to the console window and also to a physical log file. By default, the log file is saved to the directory that your application is running from. If you wish to change the log location, you can do this by changing the value of `MMALLog.LogLocation`.
+As of v0.6, MMALSharp uses `Microsoft.Extensions.Logging` to provide a facility whereby users of the library can choose either NLog or Serilog to provide logging for their applications. As a user, download NLog or Serilog via NuGet and follow the configuration instructions for your preferred logging library. Whenever MMALSharp logs something, it will use the configuration you have specified in your client application.
 
 <a name="resolution" />
 
