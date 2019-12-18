@@ -1,26 +1,10 @@
 # Installation
 
-MMALSharp has support for Mono 4.x, and experimental support for .NET Standard 2.0.
+MMALSharp targets .NET Standard 2.0 and and is compatible with Mono 5.4/.NET Core 2.0 or greater [runtimes](https://docs.microsoft.com/en-us/dotnet/standard/net-standard).
 
 ## Mono
 
-### ARM6 (A models, B/+ models, Zero)
-
-The easiest method for older Pi devices is to install Raspbian Stretch which has Mono 4.6.2 in the repositories allowing you to do a `sudo apt-get install mono-complete` straight out of the box.
-
-If you're still running Raspbian Jessie, please follow the steps below:
-
-1) `sudo apt-get update && sudo apt-get upgrade`
-2) `sudo apt-get install mono-complete`
-3) `sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 3FA7E0328081BFF6A14DA29AA6A19B38D3D831EF`
-4) `echo "deb http://download.mono-project.com/repo/debian wheezy main" | sudo tee /etc/apt/sources.list.d/mono-xamarin.list`
-5) `sudo apt-get update`
-6) `sudo apt-get dist-upgrade`
-
-
-### ARM7/8 (Pi 2 & 3)
-
-Please visit the mono [website](http://www.mono-project.com/download/#download-lin-raspbian) for instructions on how to install the latest version on your Raspberry Pi. 
+The easiest method to get up and running with Mono is to install Raspbian Buster which has Mono 5.18 in the repositories allowing you to do a `sudo apt-get install mono-complete` straight out of the box. Additionally, you can install the latest version by following the instructions on the Mono [website](http://www.mono-project.com/download/#download-lin-raspbian).
 
 ### Continued
 
@@ -28,7 +12,7 @@ Once Mono is installed, you can either build the source code yourself (see the B
 
 ## .NET Core
 
-.NET Core is currently available on the Raspberry Pi 2 & 3 boards.
+.NET Core is currently available on the Raspberry Pi 2, 3 and 4 boards.
 
 **Please note: The install instructions for .NET Core have changed since support was added and are subject to change in the future. The instructions below are up to date as of 11/07/2017. If you're having any issues running MMALSharp on .NET Core, please raise an issue and I'll look into it for you.**
 
