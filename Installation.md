@@ -1,10 +1,11 @@
 # Installation
 
-MMALSharp targets .NET Standard 2.0 and and is compatible with Mono 5.4/.NET Core 2.0 or greater [runtimes](https://docs.microsoft.com/en-us/dotnet/standard/net-standard).
+MMALSharp targets .NET Standard 2.0 and is compatible with Mono 5.4/.NET Core 2.0 or greater [runtimes](https://docs.microsoft.com/en-us/dotnet/standard/net-standard).
 
 ## Mono
 
-The easiest method to get up and running with Mono is to install Raspbian Buster which has Mono 5.18 in the repositories allowing you to do a `sudo apt-get install mono-complete` straight out of the box. Additionally, you can install the latest version by following the instructions on the Mono [website](http://www.mono-project.com/download/#download-lin-raspbian).
+The easiest way to get up and running with Mono is to install Raspbian Buster which has Mono 5.18 in the repositories, 
+allowing you to do a `sudo apt-get install mono-complete` straight out of the box. Additionally, you can install the latest version by following the instructions on the Mono [website](http://www.mono-project.com/download/#download-lin-raspbian).
 
 ### Continued
 
@@ -50,4 +51,4 @@ If you wish to build from source, follow the below steps:
 
 1. Clone the repository by running `git clone https://github.com/techyian/MMALSharp.git`.
 2. Open the solution in Visual Studio 2017.
-3. Restore NuGet packages & build the solution. If you have the .NET Core SDK installed you can also make use of the `dotnet restore` and `dotnet build` commands to build the solution.
+3. Restore NuGet packages & build the solution. Alternatively, you can run the `dotnet restore` and `dotnet build` commands via the .NET Core SDK.
