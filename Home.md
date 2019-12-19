@@ -24,8 +24,8 @@ Please see the status of each component below:
 
 MMALSharp supports the following runtimes:
 
-1. Mono 4.x 
-2. .NET Standard 2.0
+1. Mono 5.4+
+2. .NET Core 2.0+
 
 ## Status
 
