@@ -73,11 +73,6 @@ As of v0.6, MMALSharp now uses Microsoft.Extensions.Logging.Abstractions to prov
 
 MMALLog.LoggerFactory = myLoggerFactory;
 
-// Take picture/video etc...
-```
-
-Note: `LoggerFactory.Create` is a helper method exposed in .NET Core 3.0. 
-
 <a name="resolution" />
 
 ## Resolution
