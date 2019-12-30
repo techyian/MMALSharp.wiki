@@ -9,6 +9,7 @@
 1. <a href="#Edge-Detection">Edge Detection</a>
 1. <a href="#Gaussian-Blur">Gaussian Blur</a>
 1. <a href="#Bayer-Metadata">Strip Bayer metadata</a>
+1. <a href="#Custom-Convolution">Custom convolution</a>
 
 Most of the image processing techniques available currently in MMALSharp are based on Matrix Convolutions which can be found on [Wikipedia](https://en.wikipedia.org/wiki/Kernel_(image_processing)).
 
@@ -173,3 +174,52 @@ public async Task TakePictureManual()
 }
 
 ```
+
+<a name='Custom-Convolution'/>
+
+## Custom convolution
+
+```csharp
+private const int KernelWidth = 3;
+private const int KernelHeight = 3;
+private double[,] TopSobelKernel = new double[KernelWidth, KernelHeight]
+{
+    { 1, 2, 1 },
+    { 0, 0, 0 },
+    { -1, -2, -1 }
+};
+
+public async Task TakePictureManual()
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+    using (var imgEncoder = new MMALImageEncoder())
+    using (var nullSink = new MMALNullSinkComponent())
+    {
+        cam.ConfigureCameraSettings();
+        
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+
+        // Create our component pipeline.         
+        imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
+                
+        cam.Camera.StillPort.ConnectTo(imgEncoder);                    
+        cam.Camera.PreviewPort.ConnectTo(nullSink);
+        
+        imgCaptureHandler.Manipulate(context =>
+        {
+            context.Apply(new CustomConvolutionProcessor(this.TopSobelKernel, KernelWidth, KernelHeight));
+        }, new ImageContext(MMALCameraConfig.StillResolution));
+        
+        // Camera warm up time
+        await Task.Delay(2000);        
+        await cam.ProcessAsync(cam.Camera.StillPort);
+    }
+
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
+
+```
+
