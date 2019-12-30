@@ -179,6 +179,8 @@ public async Task TakePictureManual()
 
 ## Custom convolution
 
+By using the `CustomConvolutionProcessor` class, you can create your own custom kernel convolutions and have them applied to an image captured by MMALSharp. Simply pass in the kernel array, kernel width and height and the image will be modified accordingly.
+
 ```csharp
 private const int KernelWidth = 3;
 private const int KernelHeight = 3;
