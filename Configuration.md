@@ -69,16 +69,9 @@ If further debugging is required, you can enable the native MMAL debugging logs 
 
 ### Logging
 
-As of v0.6, MMALSharp uses `Microsoft.Extensions.Logging.Abstractions` to provide a facility whereby users of the library can choose either NLog, Serilog or `Microsoft.Extensions.Logging` to provide logging for their applications. For NLog/Serilog, download the respective NuGet packages and follow the configuration instructions for your preferred logging library. If you wish to use Microsoft's own logging system, you can override the `LoggerFactory` used by MMALSharp by doing the following:
+As of v0.6, MMALSharp now uses Microsoft.Extensions.Logging.Abstractions to provide package agnostic logging. If you want to enable logging, you must provide the ILoggerFactory instance your client application is using. For .NET Core applications, this will typically be done during dependency injection configuration. For more information, please see here. The ILoggerFactory instance should be set before carrying out any MMALSharp specific operations.
 
-```
-// Taken from https://docs.microsoft.com/en-us/aspnet/core/fundamentals/logging/?view=aspnetcore-3.1#create-logs
-var loggerFactory = LoggerFactory.Create(builder =>
-{
-    builder.AddConsole();
-});
-
-MMALLog.LoggerFactory = loggerFactory;
+MMALLog.LoggerFactory = myLoggerFactory;
 
 // Take picture/video etc...
 ```
