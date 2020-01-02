@@ -10,7 +10,14 @@
 1. <a href="#Video-From-Splitter">Raw video from splitter</a>
 1. <a href="#Video-From-Resizer-With-Splitter">Raw video from resizer with splitter component</a>
 1. <a href="#Encode-Decode-Image-FileStream">Encode / Decode from Stream - Image</a>
+    1. <a href="#Encode-Decode-Image-FileStream-Encode">Encode</a>    
+    1. <a href="#Encode-Decode-Image-FileStream-Decode">Decode</a>    
 1. <a href="#Encode-Decode-Video-FileStream">Encode / Decode from Stream - Video</a>
+    1. <a href="#Encode-Decode-Video-FileStream-Encode">Encode</a>
+    1. <a href="#Encode-Decode-Video-FileStream-Decode">Decode</a>
+    1. <a href="#Encode-Decode-Video-FileStream-Decode2Encode">Decode -> Encode</a>
+    1. <a href="#Encode-Decode-Video-FileStream-Decode2Splitter2Encode">Decode -> Splitter -> Encode</a>
+    1. <a href="#Encode-Decode-Video-FileStream-Decode2Splitter2Resizer2Encode">Decode -> Splitter -> Resizer -> Encode</a>
 1. <a href="#Static-Overlay">Static render overlay</a>
 1. <a href="#RTMP-Streaming">FFmpeg - RTMP streaming</a>
 1. <a href="#Raw-Video-Convert">FFmpeg - Raw video convert</a>
@@ -238,6 +245,7 @@ MMALSharp provides the ability to encode/decode images fed from Streams. It supp
 
 **Note:** Please notice the `<FileEncodeOutputPort>` generic constraint when calling `.ConfigureOutputPort`, this is an important addition as this port has the ability to handle `MMAL_EVENT_FORMAT_CHANGED` buffers that may be produced by the component.
 
+<a name='Encode-Decode-Image-FileStream-Encode'/>
 **Encode**
 
 ```csharp
@@ -267,6 +275,7 @@ public async Task EncodeFromFilestream()
 
 ```
 
+<a name='Encode-Decode-Image-FileStream-Decode'/>
 **Decode**
 
 ```csharp
@@ -295,7 +304,7 @@ public async Task DecodeFromFilestream()
 }
 ```
 
-**Encode -> Decode**
+**Decode -> Encode (and vice-versa)**
 
 *Available in v0.6.*
 
@@ -346,6 +355,8 @@ public async Task DecodeThenEncodeImageFromFilestream()
 
 You can also encode and decode video files fed from streams in MMALSharp.
 
+<a name='Encode-Decode-Video-FileStream-Encode'/>
+
 **Encode**
 
 ```csharp
@@ -373,6 +384,8 @@ public async Task EncodeVideoFromFilestream()
     standalone.Cleanup();
 }
 ```
+
+<a name='Encode-Decode-Video-FileStream-Decode'/>
 
 **Decode**
 
@@ -402,7 +415,9 @@ public async Task DecodeVideoFromFilestream()
 }
 ```
 
-**Encode -> Decode**
+<a name='Encode-Decode-Video-FileStream-Decode2Encode'/>
+
+**Decode -> Encode (and vice-versa)**
 
 *Available in v0.6.*
 
@@ -442,6 +457,157 @@ public async Task DecodeThenEncodeVideoFromFilestream()
     standalone.Cleanup();
 }
 ```
+
+<a name='Encode-Decode-Video-FileStream-Decode2Splitter2Encode'/>
+
+**Decode -> Splitter -> Encode (and vice-versa)**
+
+*Available in v0.6.*
+
+The flexibility of the MMAL pipeline allows you to also add a splitter component into the mix. You can start with a Decoder component, connect it to a splitter (giving you 4 outputs), and then attach 4 encoders onto each splitter output port.
+
+In the example below, we are assuming that the input video file is H.264 YUV420 encoded with a resolution of 1280 x 720. This file is then decoded, sent to the splitter component and fed to 4 individual encoder components, re-encoding to exactly the same format. You are free to tinker around with the encodings/pixel formats.
+
+```
+public async Task DecodeThenEncodeVideoFromFilestreamWithSplitter()
+{
+    MMALStandalone standalone = MMALStandalone.Instance;
+
+    using (var stream = File.OpenRead("/home/pi/test.h264"))
+    using (var inputCaptureHandler = new InputCaptureHandler(stream))
+    using (var outputCaptureHandler = new VideoStreamCaptureHandler("/home/pi/Videos", "h264"))
+    using (var outputCaptureHandler2 = new VideoStreamCaptureHandler("/home/pi/Videos", "h264"))
+    using (var outputCaptureHandler3 = new VideoStreamCaptureHandler("/home/pi/Videos", "h264"))
+    using (var outputCaptureHandler4 = new VideoStreamCaptureHandler("/home/pi/Videos", "h264"))
+    using (var splitter = new MMALSplitterComponent())
+    using (var imgDecoder = new MMALVideoDecoder())
+    using (var imgEncoder = new MMALVideoEncoder())
+    using (var imgEncoder2 = new MMALVideoEncoder())
+    using (var imgEncoder3 = new MMALVideoEncoder())
+    using (var imgEncoder4 = new MMALVideoEncoder())
+    {
+        var decoderInputConfig = new MMALPortConfig(MMALEncoding.H264, null, 1280, 720, 25, 0, 0, true, null);
+        var decoderOutputConfig = new MMALPortConfig(MMALEncoding.I420, null, 1280, 720, 0, 0, 0, true, null);
+        
+        var splitterInputConfig = new MMALPortConfig(MMALEncoding.I420, null, 0, 0, 25, 0, 0, true, null);
+        var splitterOutputConfig = new MMALPortConfig(null, null, 0, 0, 0, 0, 0, true, null);
+
+        var encoderInputConfig = new MMALPortConfig(MMALEncoding.I420, null, 1280, 720, 0, 0, 0, true, null);
+        var encoderOutputConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 1280, 720, 25, 0, 0, true, null);
+
+        imgDecoder.ConfigureInputPort(decoderInputConfig, inputCaptureHandler)
+                  .ConfigureOutputPort(0, decoderOutputConfig, null);
+
+        splitter.ConfigureInputPort(splitterInputConfig, null)
+                .ConfigureOutputPort(0, splitterOutputConfig, null);
+
+        imgEncoder.ConfigureInputPort(encoderInputConfig, splitter.Outputs[0], null)
+                  .ConfigureOutputPort<FileEncodeOutputPort>(0, encoderOutputConfig, outputCaptureHandler);
+                  
+        imgEncoder2.ConfigureInputPort(encoderInputConfig, splitter.Outputs[1], null)
+                  .ConfigureOutputPort<FileEncodeOutputPort>(0, encoderOutputConfig, outputCaptureHandler);
+        
+        imgEncoder3.ConfigureInputPort(encoderInputConfig, splitter.Outputs[2], null)
+                  .ConfigureOutputPort<FileEncodeOutputPort>(0, encoderOutputConfig, outputCaptureHandler);
+                  
+        imgEncoder4.ConfigureInputPort(encoderInputConfig, splitter.Outputs[3], null)
+                  .ConfigureOutputPort<FileEncodeOutputPort>(0, encoderOutputConfig, outputCaptureHandler);
+        
+        imgDecoder.Outputs[0].ConnectTo(splitter);
+        splitter.Outputs[0].ConnectTo(imgEncoder);
+        splitter.Outputs[1].ConnectTo(imgEncoder2);
+        splitter.Outputs[2].ConnectTo(imgEncoder3);
+        splitter.Outputs[3].ConnectTo(imgEncoder4);
+        
+        await standalone.ProcessAsync(imgDecoder);
+
+        Console.WriteLine("Finished");
+    }
+
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    standalone.Cleanup();
+}
+```
+
+<a name='Encode-Decode-Video-FileStream-Decode2Splitter2Resizer2Encode'/>
+
+**Decode -> Splitter -> Resizer -> Encode (and vice-versa)**
+
+*Available in v0.6.*
+
+In addition to the above, we can also introduce a resizer component too. 
+
+In the example below, we are assuming that the input video file is H.264 YUV420 encoded with a resolution of 1280 x 720. This file is then decoded, sent to the splitter component and fed to 4 individual encoder components, one of which via a resizer component where we resize the output to 640 x 480. We then re-encode to exactly the same format. You are free to tinker around with the encodings/pixel formats.
+
+```
+public async Task DecodeThenEncodeVideoFromFilestreamWithSplitterAndResizer()
+{
+    MMALStandalone standalone = MMALStandalone.Instance;
+
+    using (var stream = File.OpenRead("/home/pi/test.h264"))
+    using (var inputCaptureHandler = new InputCaptureHandler(stream))
+    using (var outputCaptureHandler = new VideoStreamCaptureHandler("/home/pi/Videos", "h264"))
+    using (var outputCaptureHandler2 = new VideoStreamCaptureHandler("/home/pi/Videos", "h264"))
+    using (var outputCaptureHandler3 = new VideoStreamCaptureHandler("/home/pi/Videos", "h264"))
+    using (var outputCaptureHandler4 = new VideoStreamCaptureHandler("/home/pi/Videos", "h264"))
+    using (var splitter = new MMALSplitterComponent())
+    using (var imgDecoder = new MMALVideoDecoder())
+    using (var imgEncoder = new MMALVideoEncoder())
+    using (var imgEncoder2 = new MMALVideoEncoder())
+    using (var imgEncoder3 = new MMALVideoEncoder())
+    using (var imgEncoder4 = new MMALVideoEncoder())
+    using (var resizer = new MMALResizerComponent())
+    {
+        var decoderInputConfig = new MMALPortConfig(MMALEncoding.H264, null, 1280, 720, 25, 0, 0, true, null);
+        var decoderOutputConfig = new MMALPortConfig(MMALEncoding.I420, null, 1280, 720, 0, 0, 0, true, null);
+        
+        var splitterInputConfig = new MMALPortConfig(MMALEncoding.I420, null, 0, 0, 25, 0, 0, true, null);
+        var splitterOutputConfig = new MMALPortConfig(null, null, 0, 0, 0, 0, 0, true, null);
+
+        var resizerInputConfig = new MMALPortConfig(MMALEncoding.I420, null, 1280, 720, 25, 0, 0, true, null);
+        var resizerOutputConfig = new MMALPortConfig(null, null, 640, 480, 0, 0, 0, true, null);
+
+        var encoderInputConfig = new MMALPortConfig(MMALEncoding.I420, null, 1280, 720, 0, 0, 0, true, null);
+        var encoderOutputConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 1280, 720, 25, 0, 0, true, null);
+
+        imgDecoder.ConfigureInputPort(decoderInputConfig, inputCaptureHandler)
+                  .ConfigureOutputPort(0, decoderOutputConfig, null);
+
+        splitter.ConfigureInputPort(splitterInputConfig, null)
+                .ConfigureOutputPort(0, splitterOutputConfig, null);
+
+        imgEncoder.ConfigureInputPort(encoderInputConfig, splitter.Outputs[0], null)
+                  .ConfigureOutputPort<FileEncodeOutputPort>(0, encoderOutputConfig, outputCaptureHandler);
+                  
+        imgEncoder2.ConfigureInputPort(encoderInputConfig, splitter.Outputs[1], null)
+                  .ConfigureOutputPort<FileEncodeOutputPort>(0, encoderOutputConfig, outputCaptureHandler);
+        
+        imgEncoder3.ConfigureInputPort(encoderInputConfig, splitter.Outputs[2], null)
+                  .ConfigureOutputPort<FileEncodeOutputPort>(0, encoderOutputConfig, outputCaptureHandler);
+        
+        resizer.ConfigureInputPort(resizerInputConfig, splitter.Outputs[3], null)
+               .ConfigureOutputPort(0, resizerOutputConfig, null);
+        
+        imgEncoder4.ConfigureInputPort(encoderInputConfig, resizer.Outputs[0], null)
+                  .ConfigureOutputPort<FileEncodeOutputPort>(0, encoderOutputConfig, outputCaptureHandler);
+        
+        imgDecoder.Outputs[0].ConnectTo(splitter);
+        splitter.Outputs[0].ConnectTo(imgEncoder);
+        splitter.Outputs[1].ConnectTo(imgEncoder2);
+        splitter.Outputs[2].ConnectTo(imgEncoder3);
+        splitter.Outputs[3].ConnectTo(resizer);
+        resizer.Outputs[0].ConnectTo(imgEncoder4);
+        
+        await standalone.ProcessAsync(imgDecoder);
+
+        Console.WriteLine("Finished");
+    }
+
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    standalone.Cleanup();
+}
+```
+
 
 <a name='Static-Overlay'/>
 
