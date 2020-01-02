@@ -246,6 +246,7 @@ MMALSharp provides the ability to encode/decode images fed from Streams. It supp
 **Note:** Please notice the `<FileEncodeOutputPort>` generic constraint when calling `.ConfigureOutputPort`, this is an important addition as this port has the ability to handle `MMAL_EVENT_FORMAT_CHANGED` buffers that may be produced by the component.
 
 <a name='Encode-Decode-Image-FileStream-Encode'/>
+
 **Encode**
 
 ```csharp
@@ -276,6 +277,7 @@ public async Task EncodeFromFilestream()
 ```
 
 <a name='Encode-Decode-Image-FileStream-Decode'/>
+
 **Decode**
 
 ```csharp
