@@ -470,7 +470,7 @@ The flexibility of the MMAL pipeline allows you to also add a splitter component
 
 In the example below, we are assuming that the input video file is H.264 YUV420 encoded with a resolution of 1280 x 720. This file is then decoded, sent to the splitter component and fed to 4 individual encoder components, re-encoding to exactly the same format. You are free to tinker around with the encodings/pixel formats.
 
-```
+```csharp
 public async Task DecodeThenEncodeVideoFromFilestreamWithSplitter()
 {
     MMALStandalone standalone = MMALStandalone.Instance;
@@ -541,7 +541,7 @@ In addition to the above, we can also introduce a resizer component too.
 
 In the example below, we are assuming that the input video file is H.264 YUV420 encoded with a resolution of 1280 x 720. This file is then decoded, sent to the splitter component and fed to 4 individual encoder components, one of which via a resizer component where we resize the output to 640 x 480. We then re-encode to exactly the same format. You are free to tinker around with the encodings/pixel formats.
 
-```
+```csharp
 public async Task DecodeThenEncodeVideoFromFilestreamWithSplitterAndResizer()
 {
     MMALStandalone standalone = MMALStandalone.Instance;
