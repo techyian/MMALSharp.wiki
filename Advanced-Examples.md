@@ -266,11 +266,10 @@ public async Task EncodeFromFilestream()
         imgEncoder.ConfigureInputPort(inputPortConfig, inputCaptureHandler)
                   .ConfigureOutputPort<FileEncodeOutputPort>(0, outputPortConfig, outputCaptureHandler);
 
-        await standalone.ProcessAsync(imgEncoder);
-        Console.WriteLine("Finished");
+        await standalone.ProcessAsync(imgEncoder);      
     }
 
-    // Only call when you no longer require the camera, i.e. on app shutdown.
+    // Only call when you no longer require the MMAL library, i.e. on app shutdown.
     standalone.Cleanup();
 }
 
@@ -297,11 +296,10 @@ public async Task DecodeFromFilestream()
         imgDecoder.ConfigureInputPort(inputPortConfig, inputCaptureHandler)
                   .ConfigureOutputPort<FileEncodeOutputPort>(0, outputPortConfig, outputCaptureHandler);
 
-        await standalone.ProcessAsync(imgDecoder);
-        Console.WriteLine("Finished");
+        await standalone.ProcessAsync(imgDecoder);    
     }
 
-    // Only call when you no longer require the camera, i.e. on app shutdown.
+    // Only call when you no longer require the MMAL library, i.e. on app shutdown.
     standalone.Cleanup();
 }
 ```
@@ -341,11 +339,9 @@ public async Task DecodeThenEncodeImageFromFilestream()
         standalone.PrintPipeline(imgDecoder);
 
         await standalone.ProcessAsync(imgDecoder);
-
-        Console.WriteLine("Finished");
     }
 
-    // Only call when you no longer require the camera, i.e. on app shutdown.
+    // Only call when you no longer require the MMAL library, i.e. on app shutdown.
     standalone.Cleanup();
 }
 
@@ -379,10 +375,9 @@ public async Task EncodeVideoFromFilestream()
             .ConfigureOutputPort<FileEncodeOutputPort>(0, outputPortConfig, outputCaptureHandler);
 
         await standalone.ProcessAsync(vidEncoder);
-        Console.WriteLine("Finished");
     }
 
-    // Only call when you no longer require the camera, i.e. on app shutdown.
+    // Only call when you no longer require the MMAL library, i.e. on app shutdown.
     standalone.Cleanup();
 }
 ```
@@ -409,10 +404,9 @@ public async Task DecodeVideoFromFilestream()
             .ConfigureOutputPort<FileEncodeOutputPort>(0, outputPortConfig, outputCaptureHandler);
 
         await standalone.ProcessAsync(vidDecoder);
-        Console.WriteLine("Finished");
     }
 
-    // Only call when you no longer require the camera, i.e. on app shutdown.
+    // Only call when you no longer require the MMAL library, i.e. on app shutdown.
     standalone.Cleanup();
 }
 ```
@@ -451,11 +445,9 @@ public async Task DecodeThenEncodeVideoFromFilestream()
         imgDecoder.Outputs[0].ConnectTo(imgEncoder);
         
         await standalone.ProcessAsync(imgDecoder);
-
-        Console.WriteLine("Finished");
     }
 
-    // Only call when you no longer require the camera, i.e. on app shutdown.
+    // Only call when you no longer require the MMAL library, i.e. on app shutdown.
     standalone.Cleanup();
 }
 ```
@@ -522,11 +514,9 @@ public async Task DecodeThenEncodeVideoFromFilestreamWithSplitter()
         splitter.Outputs[3].ConnectTo(imgEncoder4);
         
         await standalone.ProcessAsync(imgDecoder);
-
-        Console.WriteLine("Finished");
     }
 
-    // Only call when you no longer require the camera, i.e. on app shutdown.
+    // Only call when you no longer require the MMAL library, i.e. on app shutdown.
     standalone.Cleanup();
 }
 ```
@@ -601,11 +591,9 @@ public async Task DecodeThenEncodeVideoFromFilestreamWithSplitterAndResizer()
         resizer.Outputs[0].ConnectTo(imgEncoder4);
         
         await standalone.ProcessAsync(imgDecoder);
-
-        Console.WriteLine("Finished");
     }
 
-    // Only call when you no longer require the camera, i.e. on app shutdown.
+    // Only call when you no longer require the MMAL library, i.e. on app shutdown.
     standalone.Cleanup();
 }
 ```
