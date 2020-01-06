@@ -28,6 +28,7 @@
 1. <a href="#annotation">Annotation</a>
 1. <a href="#encoding">Encoding</a>
 1. <a href="#camera-mode">Camera mode</a>
+1. <a href="#burst-mode">Burst mode</a>
 1. Preview renderer configuration
     1. <a href="#preview-fullscreen">Full screen</a>
     1. <a href="#preview-noaspect">No aspect ratio</a>
@@ -669,6 +670,24 @@ Selecting a video mode which is as close as possible to your desired resolution 
         <tr><th>How to Set:</th><td>
             <pre>
 MMALCameraConfig.SensorMode = MMALSensorMode.Mode0;
+</pre>
+        </td></tr>
+    </tbody></table>
+
+<a name="burst-mode" />
+
+# Burst mode
+
+_Available in v0.6_
+
+Burst mode is configured against the camera's still port and allows it to take pictures at a much faster rate at the expense of quality.
+
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.StillBurstMode</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>false</tt></td></tr>        
+        <tr><th>How to Set:</th><td>
+            <pre>
+MMALCameraConfig.StillBurstMode = true;
 </pre>
         </td></tr>
     </tbody></table>
