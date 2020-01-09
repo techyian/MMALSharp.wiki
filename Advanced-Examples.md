@@ -143,10 +143,10 @@ public async Task RecordVideoDirectlyFromSplitter()
 
         // Create our component pipeline.         
         splitter.ConfigureInputPort(new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420), cam.Camera.VideoPort, null);
-        splitter.ConfigureOutputPort<VideoPort>(0, splitterPortConfig, vidCaptureHandler);
-        splitter.ConfigureOutputPort<VideoPort>(1, splitterPortConfig, vidCaptureHandler2);
-        splitter.ConfigureOutputPort<VideoPort>(2, splitterPortConfig, vidCaptureHandler3);
-        splitter.ConfigureOutputPort<VideoPort>(3, splitterPortConfig, vidCaptureHandler4);
+        splitter.ConfigureOutputPort<SplitterVideoPort>(0, splitterPortConfig, vidCaptureHandler);
+        splitter.ConfigureOutputPort<SplitterVideoPort>(1, splitterPortConfig, vidCaptureHandler2);
+        splitter.ConfigureOutputPort<SplitterVideoPort>(2, splitterPortConfig, vidCaptureHandler3);
+        splitter.ConfigureOutputPort<SplitterVideoPort>(3, splitterPortConfig, vidCaptureHandler4);
         
         cam.Camera.VideoPort.ConnectTo(splitter);
         cam.Camera.PreviewPort.ConnectTo(preview);
