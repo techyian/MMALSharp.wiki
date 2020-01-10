@@ -1,6 +1,6 @@
 # Installation
 
-MMALSharp targets .NET Standard 2.0 and is compatible with Mono 5.4/.NET Core 2.0 or greater [runtimes](https://docs.microsoft.com/en-us/dotnet/standard/net-standard).
+MMALSharp targets .NET Standard 2.0 and is compatible with Mono 5.4/.NET Core 2.0 or greater [platforms](https://docs.microsoft.com/en-us/dotnet/standard/net-standard).
 
 ## Mono
 
