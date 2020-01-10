@@ -74,6 +74,7 @@ As of v0.6, MMALSharp now uses Microsoft.Extensions.Logging.Abstractions to prov
 
 Below is an example using NLog using the `NLog.Extensions.Logging` NuGet package:
 
+```csharp
 var loggerFactory = LoggerFactory.Create(builder =>
 {
 	builder                
@@ -83,6 +84,7 @@ var loggerFactory = LoggerFactory.Create(builder =>
 });
 
 MMALLog.LoggerFactory = loggerFactory;
+```
 
 <a name="resolution" />
 
