@@ -72,7 +72,17 @@ If further debugging is required, you can enable the native MMAL debugging logs 
 
 As of v0.6, MMALSharp now uses Microsoft.Extensions.Logging.Abstractions to provide package agnostic logging. If you want to enable logging, you must provide the ILoggerFactory instance your client application is using. For .NET Core applications, this will typically be done during dependency injection configuration. For more information, please see here. The ILoggerFactory instance should be set before carrying out any MMALSharp specific operations.
 
-MMALLog.LoggerFactory = myLoggerFactory;
+Below is an example using NLog using the `NLog.Extensions.Logging` NuGet package:
+
+var loggerFactory = LoggerFactory.Create(builder =>
+{
+	builder                
+	.ClearProviders()
+	.SetMinimumLevel(LogLevel.Trace)                
+	.AddNLog("NLog.config");
+});
+
+MMALLog.LoggerFactory = loggerFactory;
 
 <a name="resolution" />
 
