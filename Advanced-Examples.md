@@ -930,7 +930,7 @@ Starting with v0.6 of MMALSharp, users can now store motion vector data generate
 
 An example of how to do this can be seen below:
 
-```
+```csharp
 public async Task StoreMotionVectors()
 {
     MMALCamera cam = MMALCamera.Instance;
