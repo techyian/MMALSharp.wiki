@@ -860,7 +860,7 @@ A new method has been added against the `VideoEncoderComponent` called `RequestI
 
 An example using H.264 encoding can be seen below:
 
-```
+```csharp
 public async Task VideoRecordCircularBufferH264()
 {
     MMALCameraConfig.InlineHeaders = true;
