@@ -27,6 +27,7 @@
 1. <a href="#StoreMotionVectors">Store motion vectors</a>
 1. Motion detection
     1. <a href="#FrameDiffDetection">Frame difference</a>
+1. <a href="#ISPComponent">Hardware accelerated resizing (ISP component)</a>
 ## Notes
 
 ### FFmpeg
@@ -1070,6 +1071,93 @@ public async Task DetectMotion()
             motionCircularBufferCaptureHandler.Split();
         })
         .ProcessAsync(cam.Camera.VideoPort, cts.Token);
+    }
+    
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
+```
+
+
+<a name='ISPComponent'/>
+
+## Hardware accelerated resizing - ISP component
+
+The ISP component wraps the Image Sensor Processor hardware block to offer hardware accelerated format conversion and resizing. You can use the ISP component with both image stills and video recording pipelines and also connect it to the splitter component should you wish.
+
+**Note:** The ISP component by definition features two output ports. At this stage, MMALSharp only supports port 361 (output 0) due to an outstanding issue whereby the native callback method is not called when port 362 is enabled. This is under investigation in ticket #131.
+
+An example of how to use the ISP component is below:
+
+```csharp
+public async Task TakePictureIsp()
+{
+    MMALCamera cam = MMALCamera.Instance;
+    
+    using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/test1.bmp"))
+    using (var imgEncoder = new MMALImageEncoder())
+    using (var ispComponent = new MMALIspComponent())
+    using (var nullSink = new MMALNullSinkComponent())
+    {
+        cam.ConfigureCameraSettings();
+
+        var imgEncoderPortConfig = new MMALPortConfig(MMALEncoding.BMP, MMALEncoding.RGB16, 90);
+        var ispComponentPortConfig = new MMALPortConfig(MMALEncoding.RGB16, MMALEncoding.RGB16, 640, 480, 0, 0, 0, true, null);
+
+        // Create our component pipeline.         
+        ispComponent.ConfigureOutputPort(0, ispComponentPortConfig, null);
+        
+        imgEncoder.ConfigureOutputPort(imgEncoderPortConfig, imgCaptureHandler);
+        
+        cam.Camera.StillPort.ConnectTo(ispComponent);
+        cam.Camera.PreviewPort.ConnectTo(nullSink);
+
+        ispComponent.Outputs[0].ConnectTo(imgEncoder);
+        
+        // Camera warm up time
+        await Task.Delay(2000).ConfigureAwait(false);
+
+        await cam.ProcessAsync(cam.Camera.StillPort);
+    }
+    
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
+```
+
+As mentioned previously, you can also use the ISP component in a video recording pipeline too:
+
+```
+public async Task TakeVideoIsp()
+{
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/isp.h264"))
+    using (var vidEncoder = new MMALVideoEncoder())
+    using (var ispComponent = new MMALIspComponent())
+    using (var nullSink = new MMALNullSinkComponent())
+    {
+        cam.ConfigureCameraSettings();
+
+        var vidEncoderPortConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 0, 0, null);
+        var ispComponentPortConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+
+        // Create our component pipeline.         
+        ispComponent.ConfigureOutputPort(0, ispComponentPortConfig, null);
+
+        vidEncoder.ConfigureOutputPort(vidEncoderPortConfig, vidCaptureHandler);
+
+        cam.Camera.VideoPort.ConnectTo(ispComponent);
+        cam.Camera.PreviewPort.ConnectTo(nullSink);
+
+        ispComponent.Outputs[0].ConnectTo(vidEncoder);
+
+        // Camera warm up time
+        await Task.Delay(2000).ConfigureAwait(false);
+
+        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+
+        await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
     }
     
     // Only call when you no longer require the camera, i.e. on app shutdown.
