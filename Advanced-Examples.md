@@ -1127,7 +1127,7 @@ public async Task TakePictureIsp()
 
 As mentioned previously, you can also use the ISP component in a video recording pipeline too:
 
-```
+```csharp
 public async Task TakeVideoIsp()
 {
     MMALCamera cam = MMALCamera.Instance;
