@@ -1,6 +1,6 @@
 ## Revisions
 
-- v0.6 Alpha (Current)
+- v0.6 (Current)
 - [v0.5](https://github.com/techyian/MMALSharp/wiki/Image-Processing/ee3b0ac8db7206497e4b08be83eb7ab5f6d61b3f)
 
 ## Contents
