@@ -1,3 +1,5 @@
+**Note**: You are currently viewing the v0.7 Alpha examples. If you are not cloning the latest code from this repository then you may wish to look at the v0.6 examples instead.
+
 ## Revisions
 
 - v0.7 Alpha
