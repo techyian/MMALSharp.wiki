@@ -1,6 +1,7 @@
 ## Revisions
 
-- v0.6 (Current)
+- v0.7 Alpha (Current)
+- v0.6
 - [v0.5](https://github.com/techyian/MMALSharp/wiki/Advanced-Examples/770c9d2f7283efcaf8e8bcf3a3be75cbf1254181)
 
 ## Contents
@@ -28,6 +29,7 @@
 1. Motion detection
     1. <a href="#FrameDiffDetection">Frame difference</a>
 1. <a href="#ISPComponent">Hardware accelerated resizing (ISP component)</a>
+1. <a href="#ImageFxComponent">ImageFx component</a>
 ## Notes
 
 ### FFmpeg
@@ -1162,5 +1164,158 @@ public async Task TakeVideoIsp()
     
     // Only call when you no longer require the camera, i.e. on app shutdown.
     cam.Cleanup();
+}
+```
+
+
+<a name='ImageFxComponent'/>
+
+## ImageFx component
+
+The ImageFx component is used to apply image effects to a YUV_UV image or video frame and is exposed through the `MMALImageFxComponent` class. The component supports YUV420 packed planar and YUV422 packed planar image formats. We already have support for effects via the `MMALCameraComponent` class which is configured using `MMALCameraConfig.ImageFx`, however the ImageFx component now allows users who are not using the camera to apply effects to images and videos* in a standalone environment.
+
+**Note:** When working with video, the ImageFx component cannot be connected to a Video Encoder component directly so you need to add a splitter component inbetween.
+
+
+**Image**
+
+In this example, we first take a JPEG image stored as file `/home/pi/images/imagefx/testi420.jpg` with resolution 640 x 480 and YUV420 pixel format which is then passed to a Image Decoder component. The decoder component will then decode the image to raw YUV420. From here we pass the decoded image to the ImageFx component where we apply the Solarize effect where the image is finally passed to a Image Encoder component where it is re-encoded as a JPEG with YUV420 pixel format.
+
+```csharp
+public async Task DecodeThenEncodePictureFromFilestreamWithImageFxComponent()
+{
+    MMALStandalone standalone = MMALStandalone.Instance;
+
+    using (var stream = File.OpenRead("/home/pi/images/imagefx/testi420.jpg"))
+    using (var inputCaptureHandler = new InputCaptureHandler(stream))
+    using (var outputCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/imagefx", "jpeg"))
+    using (var imgDecoder = new MMALImageDecoder())
+    using (var imageFx = new MMALImageFxComponent())
+    using (var imgEncoder = new MMALImageEncoder())
+    {
+        var decoderInputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 0, 0, 0, 0, 0, true, null);
+        var decoderOutputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, 640, 480, 0, 0, 0, true, null);
+        
+        var imageFxConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+
+        var encoderInputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, 640, 480, 0, 0, 0, true, null);
+        var encoderOutputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+
+        // Create our component pipeline.
+        imgDecoder.ConfigureInputPort(decoderInputPortConfig, inputCaptureHandler)
+                  .ConfigureOutputPort(0, decoderOutputPortConfig, null);
+
+        imageFx.ConfigureInputPort(imageFxConfig, imgDecoder.Outputs[0], null)
+               .ConfigureOutputPort(0, imageFxConfig, null);
+        
+        imgEncoder.ConfigureInputPort(encoderInputPortConfig, imageFx.Outputs[0], null)
+                  .ConfigureOutputPort<FileEncodeOutputPort>(0, encoderOutputPortConfig, outputCaptureHandler);
+
+        imageFx.ImageEffect = MMAL_PARAM_IMAGEFX_T.MMAL_PARAM_IMAGEFX_SOLARIZE;
+
+        imgDecoder.Outputs[0].ConnectTo(imageFx);
+        imageFx.Outputs[0].ConnectTo(imgEncoder);
+
+        standalone.PrintPipeline(imgDecoder);
+
+        await standalone.ProcessAsync(imgDecoder);
+    }
+}
+```
+
+
+**Video**
+
+In this example we first take a H.264 video stored as file `/home/pi/videos/imagefx/testi420.h264` with resolution 640 x 480, YUV420 pixel format and 25fps which is then passed to a Video Decoder component. The decoder component will then decode the video to raw YUV420. From here we pass the decoded video to the ImageFx component where we apply the Solarize effect. Due to not being able to directly connect the ImageFx component to a Video Encoder, we need to employ the Splitter component to act as a middle-man. The Splitter is finally connected to the Video Encoder component where the video re-encoded as H.264 with YUV420 pixel format.
+
+```csharp
+public async Task DecodeThenEncodeVideoFromFilestreamWithImageFx()
+{
+    MMALStandalone standalone = MMALStandalone.Instance;
+
+    using (var stream = File.OpenRead("/home/pi/videos/imagefx/testi420.h264"))
+    using (var inputCaptureHandler = new InputCaptureHandler(stream))
+    using (var outputCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/imagefx", "h264"))
+    using (var splitter = new MMALSplitterComponent())
+    using (var vidDecoder = new MMALVideoDecoder())
+    using (var vidEncoder = new MMALVideoEncoder())
+    using (var imageFx = new MMALImageFxComponent())
+    {
+        var decoderInputConfig = new MMALPortConfig(MMALEncoding.H264, null, 640, 480, 25, 0, 0, true, null);
+        var decoderOutputConfig = new MMALPortConfig(MMALEncoding.I420, null, 640, 480, 0, 0, 0, true, null);
+
+        var imageFxConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+
+        var encoderInputConfig = new MMALPortConfig(MMALEncoding.I420, null, 640, 480, 0, 0, 0, true, null);
+        var encoderOutputConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 640, 480, 25, 0, 0, true, null);
+
+        var splitterInputConfig = new MMALPortConfig(MMALEncoding.I420, null, 0, 0, 25, 0, 0, true, null);
+        var splitterOutputConfig = new MMALPortConfig(null, null, 0, 0, 0, 0, 0, true, null);
+
+        vidDecoder.ConfigureInputPort(decoderInputConfig, inputCaptureHandler)
+                  .ConfigureOutputPort(0, decoderOutputConfig, null);
+
+        imageFx.ConfigureInputPort(imageFxConfig, vidDecoder.Outputs[0], null)
+               .ConfigureOutputPort(0, imageFxConfig, null);
+
+        splitter.ConfigureInputPort(splitterInputConfig, imageFx.Outputs[0], null)
+                .ConfigureOutputPort(0, splitterOutputConfig, null);
+
+        vidEncoder.ConfigureInputPort(encoderInputConfig, splitter.Outputs[0], null)
+                  .ConfigureOutputPort<FileEncodeOutputPort>(0, encoderOutputConfig, outputCaptureHandler);
+        
+        vidDecoder.Outputs[0].ConnectTo(imageFx);
+        imageFx.Outputs[0].ConnectTo(splitter);
+        splitter.Outputs[0].ConnectTo(vidEncoder);
+
+        await standalone.ProcessAsync(vidDecoder);
+    }
+}
+```
+
+**Colour Enhancement**
+
+The ImageFx component also allows a user to apply a constant colour enhancement which is added after the effect. This can be added to both images and videos. The below example will demonstrate how to apply a blue colour to your effect using the image example seen earlier.
+
+```csharp
+public async Task DecodeThenEncodePictureFromFilestreamWithImageFxComponentAndColourEnhancement()
+{
+    MMALStandalone standalone = MMALStandalone.Instance;
+
+    using (var stream = File.OpenRead("/home/pi/images/imagefx/testi420.jpg"))
+    using (var inputCaptureHandler = new InputCaptureHandler(stream))
+    using (var outputCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/imagefx", "jpeg"))
+    using (var imgDecoder = new MMALImageDecoder())
+    using (var imageFx = new MMALImageFxComponent())
+    using (var imgEncoder = new MMALImageEncoder())
+    {
+        var decoderInputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 0, 0, 0, 0, 0, true, null);
+        var decoderOutputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, 640, 480, 0, 0, 0, true, null);
+        
+        var imageFxConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+
+        var encoderInputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, 640, 480, 0, 0, 0, true, null);
+        var encoderOutputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+
+        // Create our component pipeline.
+        imgDecoder.ConfigureInputPort(decoderInputPortConfig, inputCaptureHandler)
+                  .ConfigureOutputPort(0, decoderOutputPortConfig, null);
+
+        imageFx.ConfigureInputPort(imageFxConfig, imgDecoder.Outputs[0], null)
+               .ConfigureOutputPort(0, imageFxConfig, null);
+        
+        imgEncoder.ConfigureInputPort(encoderInputPortConfig, imageFx.Outputs[0], null)
+                  .ConfigureOutputPort<FileEncodeOutputPort>(0, encoderOutputPortConfig, outputCaptureHandler);
+
+        imageFx.ImageEffect = MMAL_PARAM_IMAGEFX_T.MMAL_PARAM_IMAGEFX_SOLARIZE;
+        imageFx.ColourEnhancement = new ColourEffects(true, Color.Blue);
+        
+        imgDecoder.Outputs[0].ConnectTo(imageFx);
+        imageFx.Outputs[0].ConnectTo(imgEncoder);
+
+        standalone.PrintPipeline(imgDecoder);
+
+        await standalone.ProcessAsync(imgDecoder);
+    }
 }
 ```
