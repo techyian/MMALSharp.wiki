@@ -1,18 +1,21 @@
 ## Revisions
 
-- v0.6 (Current)
+- v0.7 Alpha
+- [v0.6 (Current)](https://github.com/techyian/MMALSharp/wiki/Examples/43d22b0a61b325985ad7de9863cdc777ddb7a591)
 - [v0.5](https://github.com/techyian/MMALSharp/wiki/Examples/7c5fe5991081f319f8dcdbb0c8280128411568c3)
 
 ## Contents
 
 1. <a href="#Image-Capture">Image capture</a>
-1. <a href="#Raw-Image-Capture">Raw image capture</a>
-1. <a href="#Timelapse-Mode">Timelapse mode</a>
-1. <a href="#Timeout-Mode">Timeout mode</a>
+    1. <a href="#Raw-Image-Capture">Raw image capture</a>
+    1. <a href="#Timelapse-Mode">Timelapse mode</a>
+    1. <a href="#Timeout-Mode">Timeout mode</a>
+    1. <a href="#Change-Encoding-Image">Change encoding type</a>
 1. <a href="#Video-Capture">Video recording</a>
-1. <a href="#Segmented-Recording">Segmented video recording</a>
-1. <a href="#Quantization">Quantization parameter</a>
-1. <a href="#Change-Encoding">Change encoding type</a>
+    1. <a href="#Segmented-Recording">Segmented video recording</a>
+    1. <a href="#Quantization">Quantization parameter</a>
+    1. <a href="#Change-Encoding-Video">Change encoding type</a>
+    1. <a href="#Store-Presentation-Timestamps">Store Presentation Timestamps</a>
 1. <a href="#Resizer-Component">Resizer component</a>
 1. <a href="#Splitter-Component">Splitter component</a>
 1. <a href="#Print-Pipeline">Print pipeline</a>
@@ -55,7 +58,6 @@ public async Task TakePictureHelper()
 }
 ```
 
-
 **Manual mode**
 
 ```csharp
@@ -90,7 +92,7 @@ public async Task TakePictureManual()
 
 <a name='Raw-Image-Capture'/>
 
-## Raw image capture from camera
+### Raw image capture from camera
 
 In this example we are capturing raw unencoded image data directly from the camera sensor. You can change the pixel format of the raw data by changing the `MMALCameraConfig.StillEncoding` and `MMALCameraConfig.StillSubFormat` properties.
 
@@ -115,7 +117,7 @@ public async Task TakeRawPictureHelper()
 
 <a name='Timelapse-Mode'/>
 
-## Timelapse mode
+### Timelapse mode
 
 The timelapse mode example describes how to take an image every 10 seconds for 4 hours. You can change the frequency and duration of the timelapse mode by changing the various properties in the `Timelapse` object.
 
@@ -140,7 +142,7 @@ public async Task TakeTimelapsePicture()
 
 <a name='Timeout-Mode'/>
 
-## Timeout mode
+### Timeout mode
 
 The timeout mode example shows how to take simultaneous image captures for a set duration. This is done via a helper method in the `MMALCamera` class. We pass in a `CancellationToken` which will signal when image capturing should stop.
 
@@ -160,6 +162,49 @@ public async Task TakeTimeoutPicture()
 }
 
 ```
+
+<a name='Change-Encoding-Image'/>
+
+### Change Encoding - Image
+
+In the example below we show how to change the encoding type of a `MMALImageEncoder` after you have taken an image. You do not need to dispose of the component to do this, simply reconfigure the Image Encoder's output port with the new encoding type and it will work as expected.
+
+```csharp
+public async Task ChangeImageEncodingType()
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var jpgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+    using (var bmpCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "bmp"))
+    using (var imgEncoder = new MMALImageEncoder())
+    using (var nullSink = new MMALNullSinkComponent())
+    {
+        cam.ConfigureCameraSettings();
+
+        // Camera warm up time
+        await Task.Delay(2000);
+        
+        var portConfigJPEG = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 90);
+        var portConfigBMP = new MMALPortConfig(MMALEncoding.BMP, MMALEncoding.RGBA, 0);
+        
+        // Create our component pipeline.         
+        imgEncoder.ConfigureOutputPort(portConfigJPEG, jpgCaptureHandler);
+                
+        cam.Camera.StillPort.ConnectTo(imgEncoder);                    
+        cam.Camera.PreviewPort.ConnectTo(nullSink);
+                
+        await cam.ProcessAsync(cam.Camera.StillPort);
+        
+        imgEncoder.ConfigureOutputPort(portConfigBMP, bmpCaptureHandler);
+        
+        await cam.ProcessAsync(cam.Camera.StillPort);
+    }
+    
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
+```
+
 
 <a name='Video-Capture'/>
 
@@ -225,7 +270,7 @@ public async Task TakeVideoManual()
 
 <a name='Segmented-Recording'/>
 
-## Segmented recording mode
+### Segmented recording mode
 
 The segmented recording mode allows us to split video recording into multiple files. The user is able to specify the frequency at which the split occurs via the `Split` object.
 
@@ -271,7 +316,7 @@ public async Task TakeSegmentedVideo()
 
 <a name='Quantization'/>
 
-## Quantization parameter
+### Quantization parameter
 
 The quantization parameter allows us to set a variable bitrate when recording in H.264 encoding. To enable this behavior, set the bitrate parameter to '0' and set the quality parameter to a value between 1-10. **Note:** this only applies to H.264, MJPEG makes use of both the quality **and** bitrate values.
 
@@ -309,48 +354,11 @@ public async Task QuantizationParameterExample()
 
 ```
 
-<a name='Change-Encoding'/>
+<a name='Change-Encoding-Video'/>
 
-## Change encoding type
+### Change Encoding - Video
 
-**Image Encoder**
-
-```csharp
-public async Task ChangeImageEncodingType()
-{                        
-    MMALCamera cam = MMALCamera.Instance;
-
-    using (var jpgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
-    using (var bmpCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "bmp"))
-    using (var imgEncoder = new MMALImageEncoder())
-    using (var nullSink = new MMALNullSinkComponent())
-    {
-        cam.ConfigureCameraSettings();
-
-        // Camera warm up time
-        await Task.Delay(2000);
-        
-        var portConfigJPEG = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 90);
-        var portConfigBMP = new MMALPortConfig(MMALEncoding.BMP, MMALEncoding.RGBA, 0);
-        
-        // Create our component pipeline.         
-        imgEncoder.ConfigureOutputPort(portConfigJPEG, jpgCaptureHandler);
-                
-        cam.Camera.StillPort.ConnectTo(imgEncoder);                    
-        cam.Camera.PreviewPort.ConnectTo(nullSink);
-                
-        await cam.ProcessAsync(cam.Camera.StillPort);
-        
-        imgEncoder.ConfigureOutputPort(portConfigBMP, bmpCaptureHandler);
-        await cam.ProcessAsync(cam.Camera.StillPort);
-    }
-    
-    // Only call when you no longer require the camera, i.e. on app shutdown.
-    cam.Cleanup();
-}
-```
-
-**Video Encoder**
+In the example below we show how to change the encoding type of a `MMALVideoEncoder` after you have taken a video. You do not need to dispose of the component to do this, simply reconfigure the Video Encoder's output port with the new encoding type and it will work as expected.
 
 ```csharp
 public async Task ChangeVideoEncodingType()
@@ -370,7 +378,7 @@ public async Task ChangeVideoEncodingType()
         var portConfigH264 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 10, MMALVideoEncoder.MaxBitrateLevel4, null);
         var portConfigMJPEG = new MMALPortConfig(MMALEncoding.MJPEG, MMALEncoding.I420, 90, MMALVideoEncoder.MaxBitrateMJPEG, null);
 
-        // Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25Mb/s.
+        // Create our component pipeline. Here we are using H.264 encoding with a YUV420 pixel format. The video will be taken at 25Mb/s.
         vidEncoder.ConfigureOutputPort(portConfigH264, h264CaptureHandler);
 
         cam.Camera.VideoPort.ConnectTo(vidEncoder);
@@ -381,9 +389,12 @@ public async Task ChangeVideoEncodingType()
         // Take video for 3 minutes.
         await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
         
+        // Here we change the encoding type of the video encoder to MJPEG.
         vidEncoder.ConfigureOutputPort(portConfigMJPEG, mjpgCaptureHandler);
+        
         cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
         
+        // Take video for 3 minutes.
         await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);        
     }
 
@@ -391,6 +402,44 @@ public async Task ChangeVideoEncodingType()
     cam.Cleanup();
 }
 
+```
+
+<a name='Store-Presentation-Timestamps'/>
+
+### Store Presentation Timestamps
+
+Storing presentation timestamps is a helpful feature which you can provide to a tool such as `mkvmerge` when converting the H.264 elementary stream into a containerised format. When timestamps are provided it will ensure that video players such as VLC are able to seek correctly and display the correct duration of a video file. To enable storing of timestamps, the `VideoStreamCaptureHandler` class has a new parameter on each constructor called `storeTimestamps` which is set to false by default. When enabled, a new file matching the filename of your video file will be created in the same directory with a `.pts` extension.
+
+```csharp
+public async Task TakeVideoManualAndSaveTimestamps()
+{
+    MMALCamera cam = MMALCamera.Instance;
+
+    MMALCameraConfig.VideoResolution = new Resolution(640, 480);
+    
+    // We are setting the "storeTimestamps" parameter to true to enable timestamp saving.
+    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "h264", true))
+    using (var vidEncoder = new MMALVideoEncoder())
+    using (var renderer = new MMALVideoRenderer())
+    {
+        cam.ConfigureCameraSettings();
+
+        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 0, MMALVideoEncoder.MaxBitrateLevel4, null);
+
+        vidEncoder.ConfigureInputPort(null, cam.Camera.VideoPort, null);
+        vidEncoder.ConfigureOutputPort(portConfig, vidCaptureHandler);
+        
+        cam.Camera.VideoPort.ConnectTo(vidEncoder);
+        cam.Camera.PreviewPort.ConnectTo(renderer);
+
+        // Camera warm up time
+        await Task.Delay(2000);
+
+        var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        
+        await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
+    }
+}
 ```
 
 
