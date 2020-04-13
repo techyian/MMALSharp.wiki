@@ -1,7 +1,7 @@
 ## Revisions
 
 - v0.7 Alpha (Current)
-- v0.6
+- [v0.6](https://github.com/techyian/MMALSharp/wiki/Advanced-Examples/93b717ebbf4502f3a6c1ef99137a6b416dd0c3e6)
 - [v0.5](https://github.com/techyian/MMALSharp/wiki/Advanced-Examples/770c9d2f7283efcaf8e8bcf3a3be75cbf1254181)
 
 ## Contents
