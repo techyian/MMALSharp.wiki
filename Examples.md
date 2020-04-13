@@ -427,8 +427,7 @@ public async Task TakeVideoManualAndSaveTimestamps()
         cam.ConfigureCameraSettings();
 
         var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 0, MMALVideoEncoder.MaxBitrateLevel4, null);
-
-        vidEncoder.ConfigureInputPort(null, cam.Camera.VideoPort, null);
+     
         vidEncoder.ConfigureOutputPort(portConfig, vidCaptureHandler);
         
         cam.Camera.VideoPort.ConnectTo(vidEncoder);
