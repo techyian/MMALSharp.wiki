@@ -96,7 +96,7 @@ public async Task TakePictureManual()
 
 ### Raw image capture from camera
 
-In this example we are capturing raw unencoded image data directly from the camera sensor. You can change the pixel format of the raw data by changing the `MMALCameraConfig.StillEncoding` and `MMALCameraConfig.StillSubFormat` properties.
+In this example we are capturing raw unencoded image data directly from the camera sensor. You can change the pixel format of the raw data by changing the `MMALCameraConfig.Encoding` and `MMALCameraConfig.EncodingSubFormat` properties.
 
 **Helper mode**
 
@@ -417,7 +417,7 @@ public async Task TakeVideoManualAndSaveTimestamps()
 {
     MMALCamera cam = MMALCamera.Instance;
 
-    MMALCameraConfig.VideoResolution = new Resolution(640, 480);
+    MMALCameraConfig.Resolution = new Resolution(640, 480);
     
     // We are setting the "storeTimestamps" parameter to true to enable timestamp saving.
     using (var vidCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "h264", true))
