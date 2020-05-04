@@ -622,7 +622,7 @@ The overlay renderers will only work with **unencoded** images and they must hav
 - BGR888 (BGR24)
 - BGRA
 
-An easy way to get an unencoded image for use with the overlay renderers is to use the Raw image capture functionality as described in this [example](https://github.com/techyian/MMALSharp/wiki/Examples#Raw-Image-Capture), setting the `MMALCameraConfig.StillEncoding` and `MMALCameraConfig.StillSubFormat` properties to one of the accepted pixel formats. Once you have got your test frame, follow the below example to overlay your image:
+An easy way to get an unencoded image for use with the overlay renderers is to use the Raw image capture functionality as described in this [example](https://github.com/techyian/MMALSharp/wiki/Examples#Raw-Image-Capture), setting the `MMALCameraConfig.Encoding` and `MMALCameraConfig.EncodingSubFormat` properties to one of the accepted pixel formats. Once you have got your test frame, follow the below example to overlay your image:
 
 ```csharp
 public async Task StaticOverlayExample()
@@ -808,7 +808,7 @@ A `CircularBufferCaptureHandler` class has been added in v0.6 of MMALSharp. This
 public async Task VideoRecordCircularBufferMJPEG()
 {
     MMALCamera cam = MMALCamera.Instance;
-    MMALCameraConfig.VideoFramerate = new MMAL_RATIONAL_T(25, 1);
+    MMALCameraConfig.Framerate = new MMAL_RATIONAL_T(25, 1);
 
     // Using a 6MB circular buffer.
     using (var vidCaptureHandler = new CircularBufferCaptureHandler(6291456, "/home/pi/videos/", "mjpeg"))
@@ -873,7 +873,7 @@ public async Task VideoRecordCircularBufferH264()
 {
     MMALCamera cam = MMALCamera.Instance;
     MMALCameraConfig.InlineHeaders = true;
-    MMALCameraConfig.VideoFramerate = new MMAL_RATIONAL_T(25, 1);
+    MMALCameraConfig.Framerate = new MMAL_RATIONAL_T(25, 1);
 
     // Using a 6MB circular buffer.
     using (var vidCaptureHandler = new CircularBufferCaptureHandler(6291456, "/home/pi/videos/", "h264"))
@@ -941,7 +941,7 @@ An example of how to do this can be seen below:
 public async Task StoreMotionVectors()
 {
     MMALCamera cam = MMALCamera.Instance;
-    MMALCameraConfig.VideoFramerate = new MMAL_RATIONAL_T(25, 1);
+    MMALCameraConfig.Framerate = new MMAL_RATIONAL_T(25, 1);
     
     // Motion vector data will not be generated unless this config property is set to true.
     MMALCameraConfig.InlineMotionVectors = true;
