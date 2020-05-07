@@ -1,6 +1,9 @@
+**Note**: You are currently viewing the v0.7 Alpha examples. If you are not cloning the latest code from this repository then you may wish to look at the v0.6 examples instead.
+
 ## Revisions
 
-- v0.6 (Current)
+- v0.7 Alpha
+- [v0.6 (Current)](https://github.com/techyian/MMALSharp/wiki/Image-Processing/ff83f670ae640decd225a5837b492071af17c7ed)
 - [v0.5](https://github.com/techyian/MMALSharp/wiki/Image-Processing/ee3b0ac8db7206497e4b08be83eb7ab5f6d61b3f)
 
 ## Contents
@@ -28,7 +31,7 @@ public async Task TakePictureManual()
     {
         cam.ConfigureCameraSettings();
         
-        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, quality: 90);
 
         // Create our component pipeline.         
         imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
@@ -69,7 +72,7 @@ public async Task TakePictureManual()
     {
         cam.ConfigureCameraSettings();
         
-        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, quality: 90);
 
         // Create our component pipeline.         
         imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
@@ -110,7 +113,7 @@ public async Task TakePictureManual()
     {
         cam.ConfigureCameraSettings();
         
-        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, quality: 90);
 
         // Create our component pipeline.         
         imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
@@ -151,7 +154,7 @@ public async Task TakePictureManual()
     {
         cam.ConfigureCameraSettings();
         
-        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, quality: 90);
 
         // Create our component pipeline.         
         imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
@@ -201,7 +204,7 @@ public async Task TakePictureManual()
     {
         cam.ConfigureCameraSettings();
         
-        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, 90);
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, quality: 90);
 
         // Create our component pipeline.         
         imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
