@@ -21,3 +21,7 @@ Where `test.h264` is the name of your video file. I've seen good results with th
 ### Video renderer not working with OpenGL driver
 
 You will experience issues when using the Video renderer if you have the OpenGL driver enabled. Firstly, it won't display anything to the HDMI output, and second you will likely cause your Pi to freeze. If you intend on using the Video renderer, please use the legacy (non-GL) desktop environment.
+
+### SD Card IO performance
+
+It is well documented on the Internet regarding the IO performance of the Pi's SD Card reader. Typically when using MMALSharp this will not be an issue as the Pi can keep up with writing a to a single file, however if you begin to output multiple FileStreams (e.g. Splitter component) you will most likely need to use a faster storage medium or use the ramdisk. Guidance on how to create and mount a ramdisk can be found [here](https://www.techrepublic.com/article/how-to-use-a-ramdisk-on-linux/).
