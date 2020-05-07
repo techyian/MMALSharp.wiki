@@ -73,7 +73,7 @@ public async Task TakePictureManual()
     {
         cam.ConfigureCameraSettings();
         
-        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 90);
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, quality: 90);
 
         // Create our component pipeline.         
         imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
@@ -186,8 +186,8 @@ public async Task ChangeImageEncodingType()
         // Camera warm up time
         await Task.Delay(2000);
         
-        var portConfigJPEG = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 90);
-        var portConfigBMP = new MMALPortConfig(MMALEncoding.BMP, MMALEncoding.RGBA, 0);
+        var portConfigJPEG = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, quality: 90);
+        var portConfigBMP = new MMALPortConfig(MMALEncoding.BMP, MMALEncoding.RGBA);
         
         // Create our component pipeline.         
         imgEncoder.ConfigureOutputPort(portConfigJPEG, jpgCaptureHandler);
@@ -247,7 +247,7 @@ public async Task TakeVideoManual()
     {
         cam.ConfigureCameraSettings();
 
-        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 10, MMALVideoEncoder.MaxBitrateLevel4, null);
+        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, quality: 10, bitrate: MMALVideoEncoder.MaxBitrateLevel4);
 
         // Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25Mb/s.
         vidEncoder.ConfigureOutputPort(portConfig, vidCaptureHandler);
@@ -292,7 +292,7 @@ public async Task TakeSegmentedVideo()
     {
         cam.ConfigureCameraSettings();
 
-        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 10, MMALVideoEncoder.MaxBitrateLevel4, null, new Split { Mode = TimelapseMode.Second, Value = 30 });
+        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, quality: 10, bitrate: MMALVideoEncoder.MaxBitrateLevel4, split: new Split { Mode = TimelapseMode.Second, Value = 30 });
 
         // Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25Mb/s.
         vidEncoder.ConfigureOutputPort(portConfig, vidCaptureHandler);
@@ -333,7 +333,7 @@ public async Task QuantizationParameterExample()
     {
         cam.ConfigureCameraSettings();
 
-        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 25, 10, 0, null);
+        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, quality: 10);
 
         // Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25Mb/s.
         vidEncoder.ConfigureOutputPort(portConfig, vidCaptureHandler);
@@ -377,8 +377,8 @@ public async Task ChangeVideoEncodingType()
         // Camera warm up time
         await Task.Delay(2000);                   
         
-        var portConfigH264 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 10, MMALVideoEncoder.MaxBitrateLevel4, null);
-        var portConfigMJPEG = new MMALPortConfig(MMALEncoding.MJPEG, MMALEncoding.I420, 90, MMALVideoEncoder.MaxBitrateMJPEG, null);
+        var portConfigH264 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, quality: 10, bitrate: MMALVideoEncoder.MaxBitrateLevel4);
+        var portConfigMJPEG = new MMALPortConfig(MMALEncoding.MJPEG, MMALEncoding.I420, quality: 90, bitrate: MMALVideoEncoder.MaxBitrateMJPEG);
 
         // Create our component pipeline. Here we are using H.264 encoding with a YUV420 pixel format. The video will be taken at 25Mb/s.
         vidEncoder.ConfigureOutputPort(portConfigH264, h264CaptureHandler);
@@ -426,7 +426,7 @@ public async Task TakeVideoManualAndSaveTimestamps()
     {
         cam.ConfigureCameraSettings();
 
-        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 0, MMALVideoEncoder.MaxBitrateLevel4, null);
+        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, bitrate: MMALVideoEncoder.MaxBitrateLevel4);
      
         vidEncoder.ConfigureOutputPort(portConfig, vidCaptureHandler);
         
@@ -471,11 +471,11 @@ public async Task SplitterComponentExample()
     {
         cam.ConfigureCameraSettings();
 
-        var splitterPortConfig = new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420, 10, 0, 13000000, null);
-        var portConfig1 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 10, 13000000, DateTime.Now.AddSeconds(20));
-        var portConfig2 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 20, 13000000, DateTime.Now.AddSeconds(15));
-        var portConfig3 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 30, 13000000, DateTime.Now.AddSeconds(10));
-        var portConfig4 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 40, 13000000, DateTime.Now.AddSeconds(10));
+        var splitterPortConfig = new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420, bitrate: 13000000);
+        var portConfig1 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, quality: 10, bitrate: 13000000, timeout: DateTime.Now.AddSeconds(20));
+        var portConfig2 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, quality: 20, bitrate: 13000000, timeout: DateTime.Now.AddSeconds(15));
+        var portConfig3 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, quality: 30, bitrate: 13000000, timeout: DateTime.Now.AddSeconds(10));
+        var portConfig4 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, quality: 40, bitrate: 13000000, timeout: DateTime.Now.AddSeconds(10));
 
         // Create our component pipeline.         
         splitter.ConfigureInputPort( new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420), cam.Camera.VideoPort, null);
@@ -531,8 +531,8 @@ public async Task VideoAndImages()
     {
         cam.ConfigureCameraSettings();
         
-        var imgEncoderPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 90);
-        var vidEncoderPortConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 10, MMALVideoEncoder.MaxBitrateLevel4, null);
+        var imgEncoderPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, quality: 90);
+        var vidEncoderPortConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, quality: 10, bitrate: MMALVideoEncoder.MaxBitrateLevel4);
 
         // Create our component pipeline.         
         imgEncoder.ConfigureOutputPort(imgEncoderPortConfig, imgCaptureHandler);
@@ -599,13 +599,13 @@ public async Task ResizerComponentExample()
         var now = DateTime.Now;
         var splitterPortConfig = new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420);
         
-        var resizerPortConfig1 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 1024, 768, 0, 0, 0, true, null);
-        var resizerPortConfig2 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 800, 600, 0, 0, 0, true, null);
-        var resizerPortConfig3 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
-        var resizerPortConfig4 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+        var resizerPortConfig1 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 1024, height: 768, zeroCopy: true);
+        var resizerPortConfig2 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 800, height: 600, zeroCopy: true);
+        var resizerPortConfig3 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 640, height: 480, zeroCopy: true);
+        var resizerPortConfig4 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 640, height: 480, zeroCopy: true);
 
-        var vidEncoderConfig1 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 0, 1300000, DateTime.Now.AddSeconds(10));
-        var vidEncoderConfig2 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 0, 1300000, DateTime.Now.AddSeconds(20));
+        var vidEncoderConfig1 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, bitrate: 1300000, timeout: DateTime.Now.AddSeconds(10));
+        var vidEncoderConfig2 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, bitrate: 1300000, timeout: DateTime.Now.AddSeconds(20));
         
         // Create our component pipeline.         
         splitter.ConfigureInputPort(new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420), cam.Camera.VideoPort, null);
@@ -666,7 +666,7 @@ public async Task PrintComponentPipeline()
     {
         cam.ConfigureCameraSettings();
 
-        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 90);
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, quality: 90);
 
         // Create our component pipeline.         
         imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
