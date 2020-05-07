@@ -18,8 +18,8 @@
     1. <a href="#Quantization">Quantization parameter</a>
     1. <a href="#Change-Encoding-Video">Change encoding type</a>
     1. <a href="#Store-Presentation-Timestamps">Store Presentation Timestamps</a>
-1. <a href="#Resizer-Component">Resizer component</a>
 1. <a href="#Splitter-Component">Splitter component</a>
+1. <a href="#Resizer-Component">Resizer component</a>
 1. <a href="#Print-Pipeline">Print pipeline</a>
 1. <a href="#Store-To-Memory">Store to memory</a>
 
@@ -320,7 +320,7 @@ public async Task TakeSegmentedVideo()
 
 ### Quantization parameter
 
-The quantization parameter allows us to set a variable bitrate when recording in H.264 encoding. To enable this behavior, set the bitrate parameter to '0' and set the quality parameter to a value between 1-10. **Note:** this only applies to H.264, MJPEG makes use of both the quality **and** bitrate values.
+The Quantization parameter is used to apply compression when recording with H.264 encoding and affects the quality of the output recording. Typical values applied to this parameter are between 10 (highest quality) to 40 (lowest quality) with the latter also resulting in the lowest filesize. It is worth noting that if you want to record with variable bitrate, both the Bitrate and Quantisation parameters should have a value of 0.
 
 ```csharp
 public async Task QuantizationParameterExample()
@@ -443,64 +443,25 @@ public async Task TakeVideoManualAndSaveTimestamps()
 }
 ```
 
-
-<a name='Resizer-Component'/>
-
-## Resizer Component
-
-The `MMALResizerComponent` can be connected to your pipeline to change the width/height and encoding type/pixel format of frames captured by the camera component. The resizer component itself is an `MMALDownstreamHandlerComponent` meaning you can process data to a file directly from it without the need to connect an encoder. 
-
-```csharp
-public async Task ResizerComponentExample()
-{                        
-    MMALCamera cam = MMALCamera.Instance;
-
-    using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
-    using (var resizer = new MMALResizerComponent())
-    using (var imgEncoder = new MMALImageEncoder())
-    using (var nullSink = new MMALNullSinkComponent())
-    {
-        cam.ConfigureCameraSettings();
-        
-        var resizerPortConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 800, 600, 0, 0, 0, false, null);
-        var encoderPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 90);
-
-        // Create our component pipeline.         
-        resizer.ConfigureInputPort(new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420), cam.Camera.StillPort, null)
-               .ConfigureOutputPort(resizerPortConfig, null);
-
-        imgEncoder.ConfigureOutputPort(encoderPortConfig, imgCaptureHandler);
-        
-        cam.Camera.StillPort.ConnectTo(resizer);                    
-        resizer.Outputs[0].ConnectTo(imgEncoder);
-        cam.Camera.PreviewPort.ConnectTo(nullSink);
-                          
-        // Camera warm up time
-        await Task.Delay(2000);
-
-        await cam.ProcessAsync(cam.Camera.StillPort);
-    }
-
-    // Only call when you no longer require the camera, i.e. on app shutdown.
-    cam.Cleanup();
-}
-```
-
 <a name='Splitter-Component'/>
 
 ## Splitter Component
 
 The `MMALSplitterComponent` connects exclusively to the video port of the camera component. From here, the splitter provides 4 output ports, allowing you to further extend your pipeline and produce up to 4 file outputs at any given time. 
 
+In the below example we are connecting a splitter component to 4 video encoder components where the video is encoded to H.264 with a YUV420 pixel format. Each video encoder has a different port configuration where you can see the `Quality` property varies from 10-40, this sets the Quantisation value for the H.264 encoder and affects the quality of the recording via compression, 10 being highest quality and 40 being lowest.
+
+**Important:** You will see in the below example that we are writing to a ramdisk mount, this is because there are performance issues with the Pi's SD Card IO when writing to multiple output streams.
+
 ```csharp
 public async Task SplitterComponentExample()
 {                        
     MMALCamera cam = MMALCamera.Instance;
 
-    using (var handler = new VideoStreamCaptureHandler("/home/pi/video/", "h264"))
-    using (var handler2 = new VideoStreamCaptureHandler("/home/pi/video/", "h264"))
-    using (var handler3 = new VideoStreamCaptureHandler("/home/pi/video/", "h264"))
-    using (var handler4 = new VideoStreamCaptureHandler("/home/pi/video/", "h264"))
+    using (var handler = new VideoStreamCaptureHandler("/media/ramdisk/video", "h264"))
+    using (var handler2 = new VideoStreamCaptureHandler("/media/ramdisk/video", "h264"))
+    using (var handler3 = new VideoStreamCaptureHandler("/media/ramdisk/video", "h264"))
+    using (var handler4 = new VideoStreamCaptureHandler("/media/ramdisk/video", "h264"))
     using (var splitter = new MMALSplitterComponent())
     using (var vidEncoder = new MMALVideoEncoder())
     using (var vidEncoder2 = new MMALVideoEncoder())
@@ -591,6 +552,96 @@ public async Task VideoAndImages()
         await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
     }
 
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
+```
+
+<a name='Resizer-Component'/>
+
+## Resizer Component
+
+The `MMALResizerComponent` can be connected to your pipeline to change the width/height and encoding type/pixel format of frames captured by the camera component. This component would typically be used alongside the splitter component which would allow you to have multiple video outputs at different resolutions.
+
+The resizer component itself is an `MMALDownstreamHandlerComponent` meaning you can process data to a file directly from it without the need to connect an encoder. 
+
+If you are not using this component with a splitter then it would be better to change the native resolution of the camera using the `MMALCameraConfig.Resolution` global property. There is an issue discussed in [#136](https://github.com/techyian/MMALSharp/issues/136) where if the resizer component is connected to the camera's still port and used alongside an Image Encoder component then frames will intermittently be dropped.
+
+In the below example we are connecting a splitter component to 4 resizer components which will resize to varying resolutions as specified in the port configuration objects. From there, the resizers are each connected to a video encoder where the video is encoded to H.264 with a YUV420 pixel format. 
+
+**Important:** You will see in the below example that we are writing to a ramdisk mount, this is because there are performance issues with the Pi's SD Card IO when writing to multiple output streams.
+
+```csharp
+public async Task ResizerComponentExample()
+{
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var vidCaptureHandler = new VideoStreamCaptureHandler("/media/ramdisk/video", "h264"))
+    using (var vidCaptureHandler2 = new VideoStreamCaptureHandler("/media/ramdisk/video", "h264"))
+    using (var vidCaptureHandler3 = new VideoStreamCaptureHandler("/media/ramdisk/video", "h264"))
+    using (var vidCaptureHandler4 = new VideoStreamCaptureHandler("/media/ramdisk/video", "h264"))
+    using (var preview = new MMALVideoRenderer())
+    using (var splitter = new MMALSplitterComponent())
+    using (var resizer = new MMALResizerComponent())
+    using (var resizer2 = new MMALResizerComponent())
+    using (var resizer3 = new MMALResizerComponent())
+    using (var resizer4 = new MMALResizerComponent())
+    using (var vidEncoder = new MMALVideoEncoder())
+    using (var vidEncoder2 = new MMALVideoEncoder())
+    using (var vidEncoder3 = new MMALVideoEncoder())
+    using (var vidEncoder4 = new MMALVideoEncoder())
+    {
+        cam.ConfigureCameraSettings();
+        
+        // Camera warm up time
+        await Task.Delay(2000);
+
+        var now = DateTime.Now;
+        var splitterPortConfig = new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420);
+        
+        var resizerPortConfig1 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 1024, 768, 0, 0, 0, true, null);
+        var resizerPortConfig2 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 800, 600, 0, 0, 0, true, null);
+        var resizerPortConfig3 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+        var resizerPortConfig4 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+
+        var vidEncoderConfig1 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 0, 1300000, DateTime.Now.AddSeconds(10));
+        var vidEncoderConfig2 = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 0, 1300000, DateTime.Now.AddSeconds(20));
+        
+        // Create our component pipeline.         
+        splitter.ConfigureInputPort(new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420), cam.Camera.VideoPort, null);
+        splitter.ConfigureOutputPort(0, splitterPortConfig, null);
+        splitter.ConfigureOutputPort(1, splitterPortConfig, null);
+        splitter.ConfigureOutputPort(2, splitterPortConfig, null);
+        splitter.ConfigureOutputPort(3, splitterPortConfig, null);
+        
+        resizer.ConfigureOutputPort(resizerPortConfig1, null);
+        resizer2.ConfigureOutputPort(resizerPortConfig2, null);
+        resizer3.ConfigureOutputPort(resizerPortConfig3, null);
+        resizer4.ConfigureOutputPort(resizerPortConfig4, null);
+
+        vidEncoder.ConfigureOutputPort(vidEncoderConfig1, vidCaptureHandler);
+        vidEncoder2.ConfigureOutputPort(vidEncoderConfig2, vidCaptureHandler2);
+        vidEncoder3.ConfigureOutputPort(vidEncoderConfig1, vidCaptureHandler3);
+        vidEncoder4.ConfigureOutputPort(vidEncoderConfig2, vidCaptureHandler4);
+
+        // Create our component pipeline.         
+        cam.Camera.VideoPort.ConnectTo(splitter);
+
+        splitter.Outputs[0].ConnectTo(resizer);
+        splitter.Outputs[1].ConnectTo(resizer2);
+        splitter.Outputs[2].ConnectTo(resizer3);
+        splitter.Outputs[3].ConnectTo(resizer4);
+
+        resizer.Outputs[0].ConnectTo(vidEncoder);
+        resizer2.Outputs[0].ConnectTo(vidEncoder2);
+        resizer3.Outputs[0].ConnectTo(vidEncoder3);
+        resizer4.Outputs[0].ConnectTo(vidEncoder4);
+
+        cam.Camera.PreviewPort.ConnectTo(preview);
+        
+        await cam.ProcessAsync(cam.Camera.VideoPort);
+    }
+    
     // Only call when you no longer require the camera, i.e. on app shutdown.
     cam.Cleanup();
 }
