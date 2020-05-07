@@ -58,7 +58,7 @@ public async Task TakePictureFromVideoPort()
     {
         cam.ConfigureCameraSettings();
         
-        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 90);
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, quality: 90);
 
         // Create our component pipeline.         
         imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
@@ -101,7 +101,7 @@ public async Task RecordVideoDirectlyFromResizer()
         cam.ConfigureCameraSettings();
     
         // Use the resizer to resize 1080p to 640x480.
-        var portConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, false, null);
+        var portConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 640, height: 480);
 
         resizer.ConfigureOutputPort<VideoPort>(0, portConfig, vidCaptureHandler);
 
@@ -148,7 +148,7 @@ public async Task RecordVideoDirectlyFromSplitter()
     {
         cam.ConfigureCameraSettings();
     
-        var splitterPortConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 0, 0, null);
+        var splitterPortConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420);
 
         // Create our component pipeline.         
         splitter.ConfigureInputPort(new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420), cam.Camera.VideoPort, null);
@@ -201,12 +201,12 @@ public async Task RecordVideoDirectlyFromResizerWithSplitterComponent()
     {
         cam.ConfigureCameraSettings();
     
-        var splitterPortConfig = new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420, 0, 0, null);
+        var splitterPortConfig = new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420);
 
-        var portConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 1024, 768, 0, 0, 0, false, DateTime.Now.AddSeconds(20));
-        var portConfig2 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 800, 600, 0, 0, 0, false, DateTime.Now.AddSeconds(20));
-        var portConfig3 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, false, DateTime.Now.AddSeconds(15));
-        var portConfig4 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 320, 240, 0, 0, 0, false, DateTime.Now.AddSeconds(20));
+        var portConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 1024, height: 768, timeout: DateTime.Now.AddSeconds(20));
+        var portConfig2 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 800, height: 600, timeout: DateTime.Now.AddSeconds(20));
+        var portConfig3 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 640, height: 480, timeout: DateTime.Now.AddSeconds(15));
+        var portConfig4 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 320, height: 240, timeout: DateTime.Now.AddSeconds(20));
 
         // Create our component pipeline.         
         splitter.ConfigureInputPort(new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420), cam.Camera.VideoPort, null);
@@ -268,8 +268,8 @@ public async Task EncodeFromFilestream()
     using (var outputCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "raw"))
     using (var imgEncoder = new MMALImageEncoder())
     {
-        var inputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, 2560, 1920, 0, 0, 0, true, null);
-        var outputPortConfig = new MMALPortConfig(MMALEncoding.BMP, MMALEncoding.I420, 2560, 1920, 0, 0, 0, true, null);
+        var inputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, width: 2560, height: 1920, zeroCopy: true);
+        var outputPortConfig = new MMALPortConfig(MMALEncoding.BMP, MMALEncoding.I420, width: 2560, height: 1920, zeroCopy: true);
 
         // Create our component pipeline.
         imgEncoder.ConfigureInputPort(inputPortConfig, inputCaptureHandler)
@@ -298,8 +298,8 @@ public async Task DecodeFromFilestream()
     using (var outputCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "raw"))
     using (var imgDecoder = new MMALImageDecoder())
     {
-        var inputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 2560, 1920, 0, 0, 0, true, null);
-        var outputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, 2560, 1920, 0, 0, 0, true, null);
+        var inputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, width: 2560, height: 1920, zeroCopy: true);
+        var outputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, width: 2560, height: 1920, zeroCopy: true);
 
         // Create our component pipeline.
         imgDecoder.ConfigureInputPort(inputPortConfig, inputCaptureHandler)
@@ -330,11 +330,11 @@ public async Task DecodeThenEncodeImageFromFilestream()
     using (var imgDecoder = new MMALImageDecoder())
     using (var imgEncoder = new MMALImageEncoder())
     {
-        var decoderInputPortConfig = new MMALPortConfig(MMALEncoding.BMP, MMALEncoding.RGB16, 0, 0, 0, 0, 0, true, null);
-        var decoderOutputPortConfig = new MMALPortConfig(MMALEncoding.RGBA, null, 640, 480, 0, 0, 0, true, null);
+        var decoderInputPortConfig = new MMALPortConfig(MMALEncoding.BMP, MMALEncoding.RGB16, zeroCopy: true);
+        var decoderOutputPortConfig = new MMALPortConfig(MMALEncoding.RGBA, null, width: 640, height: 480, zeroCopy: true);
 
-        var encoderInputPortConfig = new MMALPortConfig(MMALEncoding.RGBA, null, 640, 480, 0, 0, 0, true, null);
-        var encoderOutputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+        var encoderInputPortConfig = new MMALPortConfig(MMALEncoding.RGBA, null, width: 640, height: 480, zeroCopy: true);
+        var encoderOutputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, width: 640, height: 480, zeroCopy: true);
 
         // Create our component pipeline.
         imgDecoder.ConfigureInputPort(decoderInputPortConfig, inputCaptureHandler)
@@ -376,8 +376,8 @@ public async Task EncodeVideoFromFilestream()
     using (var outputCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "h264"))
     using (var vidEncoder = new MMALVideoEncoder())
     {
-        var inputPortConfig = new MMALPortConfig(MMALEncoding.RGB16, null, 1280, 720, 25, 0, 1300000, true, null);
-        var outputPortConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.RGB16, 1280, 720, 25, 0, 1300000, true, null);
+        var inputPortConfig = new MMALPortConfig(MMALEncoding.RGB16, null, width: 1280, height: 720, framerate: 25, bitrate: 1300000, zeroCopy: true);
+        var outputPortConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.RGB16, width: 1280, height: 720, framerate: 25, bitrate: 1300000, zeroCopy: true);
 
         // Create our component pipeline.
         vidEncoder.ConfigureInputPort(inputPortConfig, inputCaptureHandler)
@@ -405,8 +405,8 @@ public async Task DecodeVideoFromFilestream()
     using (var outputCaptureHandler = new VideoStreamCaptureHandler("/home/pi/videos/", "raw"))
     using (var vidDecoder = new MMALVideoDecoder())
     {
-        var inputPortConfig = new MMALPortConfig(MMALEncoding.H264, null, 1280, 720, 25, 0, 1300000, true, null);
-        var outputPortConfig = new MMALPortConfig(MMALEncoding.RGB16, null, 1280, 720, 25, 0, 1300000, true, null);
+        var inputPortConfig = new MMALPortConfig(MMALEncoding.H264, null, width: 1280, height: 720, framerate: 25, bitrate: 1300000, zeroCopy: true);
+        var outputPortConfig = new MMALPortConfig(MMALEncoding.RGB16, null, width: 1280, height: 720, framerate: 25, bitrate: 1300000, zeroCopy: true);
 
         // Create our component pipeline.
         vidDecoder.ConfigureInputPort(inputPortConfig, inputCaptureHandler)
@@ -439,11 +439,11 @@ public async Task DecodeThenEncodeVideoFromFilestream()
     using (var imgDecoder = new MMALVideoDecoder())
     using (var imgEncoder = new MMALVideoEncoder())
     {
-        var decoderInputConfig = new MMALPortConfig(MMALEncoding.H264, null, 1280, 720, 25, 0, 0, true, null);
-        var decoderOutputConfig = new MMALPortConfig(MMALEncoding.I420, null, 1280, 720, 0, 0, 0, true, null);
+        var decoderInputConfig = new MMALPortConfig(MMALEncoding.H264, null, width: 1280, height: 720, framerate: 25, zeroCopy: true);
+        var decoderOutputConfig = new MMALPortConfig(MMALEncoding.I420, null, width:  1280, height: 720, zeroCopy: true);
 
-        var encoderInputConfig = new MMALPortConfig(MMALEncoding.I420, null, 1280, 720, 0, 0, 0, true, null);
-        var encoderOutputConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 1280, 720, 25, 0, 0, true, null);
+        var encoderInputConfig = new MMALPortConfig(MMALEncoding.I420, null, width: 1280, height: 720, zeroCopy: true);
+        var encoderOutputConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, width: 1280, height: 720, framerate: 25, zeroCopy: true);
 
         imgDecoder.ConfigureInputPort(decoderInputConfig, inputCaptureHandler)
                   .ConfigureOutputPort(0, decoderOutputConfig, null);
@@ -489,14 +489,14 @@ public async Task DecodeThenEncodeVideoFromFilestreamWithSplitter()
     using (var imgEncoder3 = new MMALVideoEncoder())
     using (var imgEncoder4 = new MMALVideoEncoder())
     {
-        var decoderInputConfig = new MMALPortConfig(MMALEncoding.H264, null, 1280, 720, 25, 0, 0, true, null);
-        var decoderOutputConfig = new MMALPortConfig(MMALEncoding.I420, null, 1280, 720, 0, 0, 0, true, null);
+        var decoderInputConfig = new MMALPortConfig(MMALEncoding.H264, null, width: 1280, height: 720, framerate: 25, zeroCopy: true);
+        var decoderOutputConfig = new MMALPortConfig(MMALEncoding.I420, null, width: 1280, height: 720, zeroCopy: true);
         
-        var splitterInputConfig = new MMALPortConfig(MMALEncoding.I420, null, 0, 0, 25, 0, 0, true, null);
-        var splitterOutputConfig = new MMALPortConfig(null, null, 0, 0, 0, 0, 0, true, null);
+        var splitterInputConfig = new MMALPortConfig(MMALEncoding.I420, null, framerate: 25, zeroCopy: true);
+        var splitterOutputConfig = new MMALPortConfig(null, null, zeroCopy: true);
 
-        var encoderInputConfig = new MMALPortConfig(MMALEncoding.I420, null, 1280, 720, 0, 0, 0, true, null);
-        var encoderOutputConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 1280, 720, 25, 0, 0, true, null);
+        var encoderInputConfig = new MMALPortConfig(MMALEncoding.I420, null, width: 1280, height: 720, zeroCopy: true);
+        var encoderOutputConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, width: 1280, height: 720, framerate: 25, zeroCopy: true);
 
         imgDecoder.ConfigureInputPort(decoderInputConfig, inputCaptureHandler)
                   .ConfigureOutputPort(0, decoderOutputConfig, null);
@@ -559,17 +559,17 @@ public async Task DecodeThenEncodeVideoFromFilestreamWithSplitterAndResizer()
     using (var imgEncoder4 = new MMALVideoEncoder())
     using (var resizer = new MMALResizerComponent())
     {
-        var decoderInputConfig = new MMALPortConfig(MMALEncoding.H264, null, 1280, 720, 25, 0, 0, true, null);
-        var decoderOutputConfig = new MMALPortConfig(MMALEncoding.I420, null, 1280, 720, 0, 0, 0, true, null);
+        var decoderInputConfig = new MMALPortConfig(MMALEncoding.H264, null, width: 1280, height: 720, framerate: 25, zeroCopy: true);
+        var decoderOutputConfig = new MMALPortConfig(MMALEncoding.I420, null, width: 1280, height: 720, zeroCopy: true);
         
-        var splitterInputConfig = new MMALPortConfig(MMALEncoding.I420, null, 0, 0, 25, 0, 0, true, null);
-        var splitterOutputConfig = new MMALPortConfig(null, null, 0, 0, 0, 0, 0, true, null);
+        var splitterInputConfig = new MMALPortConfig(MMALEncoding.I420, null, framerate: 25, zeroCopy: true);
+        var splitterOutputConfig = new MMALPortConfig(null, null, zeroCopy: true);
 
-        var resizerInputConfig = new MMALPortConfig(MMALEncoding.I420, null, 1280, 720, 25, 0, 0, true, null);
-        var resizerOutputConfig = new MMALPortConfig(null, null, 640, 480, 0, 0, 0, true, null);
+        var resizerInputConfig = new MMALPortConfig(MMALEncoding.I420, null, width: 1280, height: 720, framerate: 25, zeroCopy: true);
+        var resizerOutputConfig = new MMALPortConfig(null, null, width: 640, height: 480, zeroCopy: true);
 
-        var encoderInputConfig = new MMALPortConfig(MMALEncoding.I420, null, 1280, 720, 0, 0, 0, true, null);
-        var encoderOutputConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 1280, 720, 25, 0, 0, true, null);
+        var encoderInputConfig = new MMALPortConfig(MMALEncoding.I420, null, width: 1280, height: 720, zeroCopy: true);
+        var encoderOutputConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, width: 1280, height: 720, framerate: 25, zeroCopy: true);
 
         imgDecoder.ConfigureInputPort(decoderInputConfig, inputCaptureHandler)
                   .ConfigureOutputPort(0, decoderOutputConfig, null);
@@ -658,7 +658,7 @@ public async Task StaticOverlayExample()
         overlay.ConfigureRenderer();
         overlay.UpdateOverlay();
              
-        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 90);
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, quality: 90);
 
         //Create our component pipeline.  
         imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
@@ -694,8 +694,10 @@ public async Task FFmpegRTMPStreaming()
     using (var renderer = new MMALVideoRenderer())
     {
         cam.ConfigureCameraSettings(); 
-
-        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 10, MMALVideoEncoder.MaxBitrateLevel4, null);
+        
+        // Quality has been left as 0 (default) as the Quantisation can have an impact on the requested bitrate which FFmpeg 
+        // doesn't like.
+        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, bitrate: MMALVideoEncoder.MaxBitrateLevel4, null);
 
         // Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25Mb/s.
         vidEncoder.ConfigureOutputPort(portConfig, ffCaptureHandler);
@@ -746,7 +748,7 @@ public async Task FFmpegRawVideoConvert()
     {
         cam.ConfigureCameraSettings(); 
 
-        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 10, MMALVideoEncoder.MaxBitrateLevel4, null);
+        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, quality: 10, bitrate: MMALVideoEncoder.MaxBitrateLevel4);
 
         // Create our component pipeline. Here we are using the H.264 standard with a YUV420 pixel format. The video will be taken at 25Mb/s.
         vidEncoder.ConfigureOutputPort(portConfig, ffCaptureHandler);
@@ -817,7 +819,7 @@ public async Task VideoRecordCircularBufferMJPEG()
     {
         cam.ConfigureCameraSettings();
 
-        var portConfig = new MMALPortConfig(MMALEncoding.MJPEG, MMALEncoding.I420, 0, MMALVideoEncoder.MaxBitrateMJPEG, null);
+        var portConfig = new MMALPortConfig(MMALEncoding.MJPEG, MMALEncoding.I420, bitrate: MMALVideoEncoder.MaxBitrateMJPEG);
 
         // Create our component pipeline. Here we are using MJPEG encoding with a YUV420 pixel format. The video will be taken at 25Mb/s.
         vidEncoder.ConfigureOutputPort(portConfig, vidCaptureHandler);
@@ -882,7 +884,7 @@ public async Task VideoRecordCircularBufferH264()
     {
         cam.ConfigureCameraSettings();
 
-        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 0, MMALVideoEncoder.MaxBitrateLevel4, null);
+        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, bitrate: MMALVideoEncoder.MaxBitrateLevel4);
 
         // Create our component pipeline. Here we are using H.264 encoding with a YUV420 pixel format. The video will be taken at 25Mb/s.
         vidEncoder.ConfigureOutputPort(portConfig, vidCaptureHandler);
@@ -955,7 +957,7 @@ public async Task StoreMotionVectors()
         cam.ConfigureCameraSettings();
 
         // The storeMotionVectors parameter must be set to true to instruct the port to store motion vector data.
-        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 0, MMALVideoEncoder.MaxBitrateLevel4, null, storeMotionVectors: true);
+        var portConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, bitrate: MMALVideoEncoder.MaxBitrateLevel4, storeMotionVectors: true);
 
         // Create our component pipeline. Here we are using H.264 encoding with a YUV420 pixel format. The video will be taken at 25Mb/s.
         vidEncoder.ConfigureOutputPort(portConfig, vidCaptureHandler);
@@ -1011,13 +1013,12 @@ public async Task DetectMotion()
     {
         cam.ConfigureCameraSettings();
 
-        var splitterPortConfig = new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420, 0, 0, null);
-        var vidEncoderPortConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 0,
-            MMALVideoEncoder.MaxBitrateLevel4, null);
+        var splitterPortConfig = new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420);
+        var vidEncoderPortConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, bitrate:             MMALVideoEncoder.MaxBitrateLevel4);
 
         // The ISP resizer is being used for better performance. Frame difference motion detection will only work if using raw video data. Do not encode to H.264/MJPEG.
         // Resizing to a smaller image may improve performance, but ensure that the width/height are multiples of 32 and 16 respectively to avoid cropping.
-        var resizerPortConfig = new MMALPortConfig(MMALEncoding.RGB24, MMALEncoding.RGB24, 640, 480, 0, 0, 0, false, null);
+        var resizerPortConfig = new MMALPortConfig(MMALEncoding.RGB24, MMALEncoding.RGB24, width: 640, height: 480);
 
         splitter.ConfigureInputPort(new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420), cam.Camera.VideoPort, null);
         splitter.ConfigureOutputPort(0, splitterPortConfig, null);
@@ -1105,8 +1106,8 @@ public async Task TakePictureIsp()
     {
         cam.ConfigureCameraSettings();
 
-        var imgEncoderPortConfig = new MMALPortConfig(MMALEncoding.BMP, MMALEncoding.RGB16, 90);
-        var ispComponentPortConfig = new MMALPortConfig(MMALEncoding.RGB16, MMALEncoding.RGB16, 640, 480, 0, 0, 0, true, null);
+        var imgEncoderPortConfig = new MMALPortConfig(MMALEncoding.BMP, MMALEncoding.RGB16, quality: 90);
+        var ispComponentPortConfig = new MMALPortConfig(MMALEncoding.RGB16, MMALEncoding.RGB16, width: 640, height: 480, zeroCopy: true);
 
         // Create our component pipeline.         
         ispComponent.ConfigureOutputPort(0, ispComponentPortConfig, null);
@@ -1143,8 +1144,8 @@ public async Task TakeVideoIsp()
     {
         cam.ConfigureCameraSettings();
 
-        var vidEncoderPortConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 0, 0, null);
-        var ispComponentPortConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+        var vidEncoderPortConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420);
+        var ispComponentPortConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 640, height: 480, zeroCopy: true);
 
         // Create our component pipeline.         
         ispComponent.ConfigureOutputPort(0, ispComponentPortConfig, null);
@@ -1195,13 +1196,13 @@ public async Task DecodeThenEncodePictureFromFilestreamWithImageFxComponent()
     using (var imageFx = new MMALImageFxComponent())
     using (var imgEncoder = new MMALImageEncoder())
     {
-        var decoderInputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 0, 0, 0, 0, 0, true, null);
-        var decoderOutputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, 640, 480, 0, 0, 0, true, null);
+        var decoderInputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, zeroCopy: true);
+        var decoderOutputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, width: 640, height: 480, zeroCopy: true);
         
-        var imageFxConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+        var imageFxConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 640, height: 480, zeroCopy: true);
 
-        var encoderInputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, 640, 480, 0, 0, 0, true, null);
-        var encoderOutputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+        var encoderInputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, width: 640, height: 480, zeroCopy: true);
+        var encoderOutputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, width: 640, height: 480, zeroCopy: true);
 
         // Create our component pipeline.
         imgDecoder.ConfigureInputPort(decoderInputPortConfig, inputCaptureHandler)
@@ -1243,16 +1244,16 @@ public async Task DecodeThenEncodeVideoFromFilestreamWithImageFx()
     using (var vidEncoder = new MMALVideoEncoder())
     using (var imageFx = new MMALImageFxComponent())
     {
-        var decoderInputConfig = new MMALPortConfig(MMALEncoding.H264, null, 640, 480, 25, 0, 0, true, null);
-        var decoderOutputConfig = new MMALPortConfig(MMALEncoding.I420, null, 640, 480, 0, 0, 0, true, null);
+        var decoderInputConfig = new MMALPortConfig(MMALEncoding.H264, null, width: 640, height: 480, framerate: 25, zeroCopy: true);
+        var decoderOutputConfig = new MMALPortConfig(MMALEncoding.I420, null, width: 640, height: 480, zeroCopy: true);
 
-        var imageFxConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+        var imageFxConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 640, height: 480, zeroCopy: true);
 
-        var encoderInputConfig = new MMALPortConfig(MMALEncoding.I420, null, 640, 480, 0, 0, 0, true, null);
-        var encoderOutputConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 640, 480, 25, 0, 0, true, null);
+        var encoderInputConfig = new MMALPortConfig(MMALEncoding.I420, null, width: 640, height: 480, zeroCopy: true);
+        var encoderOutputConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, width: 640, height: 480, framerate: 25, zeroCopy: true);
 
-        var splitterInputConfig = new MMALPortConfig(MMALEncoding.I420, null, 0, 0, 25, 0, 0, true, null);
-        var splitterOutputConfig = new MMALPortConfig(null, null, 0, 0, 0, 0, 0, true, null);
+        var splitterInputConfig = new MMALPortConfig(MMALEncoding.I420, null, framerate: 25, zeroCopy: true);
+        var splitterOutputConfig = new MMALPortConfig(null, null, zeroCopy: true);
 
         vidDecoder.ConfigureInputPort(decoderInputConfig, inputCaptureHandler)
                   .ConfigureOutputPort(0, decoderOutputConfig, null);
@@ -1291,13 +1292,13 @@ public async Task DecodeThenEncodePictureFromFilestreamWithImageFxComponentAndCo
     using (var imageFx = new MMALImageFxComponent())
     using (var imgEncoder = new MMALImageEncoder())
     {
-        var decoderInputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 0, 0, 0, 0, 0, true, null);
-        var decoderOutputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, 640, 480, 0, 0, 0, true, null);
+        var decoderInputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, zeroCopy: true);
+        var decoderOutputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, width: 640, height: 480, zeroCopy: true);
         
-        var imageFxConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+        var imageFxConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 640, height: 480, zeroCopy: true);
 
-        var encoderInputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, 640, 480, 0, 0, 0, true, null);
-        var encoderOutputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, 640, 480, 0, 0, 0, true, null);
+        var encoderInputPortConfig = new MMALPortConfig(MMALEncoding.I420, null, width: 640, height: 480, zeroCopy: true);
+        var encoderOutputPortConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, width: 640, height: 480, zeroCopy: true);
 
         // Create our component pipeline.
         imgDecoder.ConfigureInputPort(decoderInputPortConfig, inputCaptureHandler)
