@@ -3,8 +3,6 @@
 1. <a href="#debugging">Debugging</a>
 1. <a href="#logging">Logging</a>
 1. <a href="#resolution">Resolution</a>
-    1. <a href="#image-resolution">Image resolution</a>
-    1. <a href="#video-resolution">Video resolution</a>
 1. <a href="#sharpness">Sharpness</a>
 1. <a href="#contrast">Contrast</a>
 1. <a href="#brightness">Brightness</a>
@@ -14,6 +12,8 @@
 1. <a href="#exposure-mode">Exposure mode</a>
 1. <a href="#exposure-metering-mode">Exposure metering mode</a>
 1. <a href="#automatic-white-balance-mode">Automatic white balance mode</a>
+1. <a href="#analog-gain">Manual analog gain</a>
+1. <a href="#digital-gain">Manual digital gain</a>
 1. <a href="#image-effects">Image effects</a>
 1. <a href="#colour-effects">Colour effects</a>
 1. <a href="#rotation">Rotation</a>
@@ -90,14 +90,10 @@ MMALLog.LoggerFactory = loggerFactory;
 
 ## Resolution
 
-Changes the resolution of outputted images. The camera module has a pre-defined set of sensor modes which it will use when capturing images. Don't worry if the resolution you choose does not match any of the sensor modes - the GPU ISP will scale the image on your behalf.
-
-<a name="image-resolution" />
-
-### Image Resolution
+Changes the resolution of outputted still image and video recordings. The camera module has a pre-defined set of sensor modes which it will use when capturing images. Don't worry if the resolution you choose does not match any of the sensor modes - the GPU ISP will scale the image on your behalf.
 
 <table><tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.StillResolution</tt></td></tr>    
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.Resolution</tt></td></tr>    
         <tr><th>Default Value</th><td><tt>Resolution.As5MPixel</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
@@ -110,31 +106,8 @@ Changes the resolution of outputted images. The camera module has a pre-defined 
             </td>
         </tr>        
         <tr><th>How to Set:</th><td>
-            <pre>MMALCameraConfig.StillResolution = new Resolution(640, 480);</pre>
-            <pre>MMALCameraConfig.StillResolution = Resolution.As5MPixel;</pre>
-        </td></tr>
-    </tbody></table>
-
-<a name="video-resolution" />
-
-### Video Resolution 
-
-<table><tbody>
-        <tr><th>Instance property</th><td><tt>MMALCameraConfig.VideoResolution</tt></td></tr>    
-        <tr><th>Default Value</th><td><tt>Resolution.As1080p</tt></td></tr>        
-        <tr><th>Possible Values</th>
-            <td>
-                <tt>Resolution.As8MPixel</tt>, <tt>Resolution.As7MPixel</tt>,
-                <tt>Resolution.As6MPixel</tt>, <tt>Resolution.As5MPixel</tt>,
-                <tt>Resolution.As4MPixel</tt>, <tt>Resolution.As3MPixel</tt>,
-                <tt>Resolution.As2MPixel</tt>, <tt>Resolution.As1MPixel</tt>,
-                <tt>Resolution.As03MPixel</tt>, <tt>Resolution.As720p</tt>,
-                <tt>Resolution.As1080p</tt>, <tt>Resolution.As1440p</tt>
-            </td>
-        </tr>        
-        <tr><th>How to Set:</th><td>
-            <pre>MMALCameraConfig.VideoResolution = new Resolution(640, 480);</pre>
-            <pre>MMALCameraConfig.VideoResolution = Resolution.As1080p;</pre>
+            <pre>MMALCameraConfig.Resolution = new Resolution(640, 480);</pre>
+            <pre>MMALCameraConfig.Resolution = Resolution.As5MPixel;</pre>
         </td></tr>
     </tbody></table>
 
@@ -354,6 +327,45 @@ MMAL_PARAM_AWBMODE_HORIZON // horizon: horizon mode
         </tr>        
         <tr><th>How to Set:</th><td>
             <pre>MMALCameraConfig.AwbMode = MMAL_PARAM_AWBMODE_T.MMAL_PARAM_AWBMODE_AUTO;</pre>
+        </td></tr>
+    </tbody></table>
+    
+
+<a name="analog-gain" />
+
+*Available in v0.7*
+
+This configuration setting is used to manually adjust the sensor's analog gain. Requires exposure mode to be left at "auto" (or at least not "off"). Expects a floating point value from 1.0 to 8.0 for the OV5647 sensor on Camera Module V1, and 1.0 to 12.0 for the IMX219 sensor on Camera Module V2 and the IMX447 on the HQ Camera.
+
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.AnalogGain</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>0 (off)</tt></td></tr>        
+        <tr><th>Possible Values</th>
+            <td>
+                <tt>1.0 - 8.0</tt>
+            </td>
+        </tr>        
+        <tr><th>How to Set:</th><td>
+            <pre>MMALCameraConfig.AnalogGain = 4.0;</pre>
+        </td></tr>
+    </tbody></table>
+
+<a name="digital-gain" />
+
+*Available in v0.7*
+    
+This configuration setting is used to manually adjust the digital gain used by the ISP. Requires exposure mode to be left at "auto" (or at least not "off"). Expects a floating point value from 1.0 to 255.0, but values over about 4.0 will produce overexposed images.
+
+<table><tbody>
+        <tr><th>Instance property</th><td><tt>MMALCameraConfig.DigitalGain</tt></td></tr>    
+        <tr><th>Default Value</th><td><tt>0 (off)</tt></td></tr>        
+        <tr><th>Possible Values</th>
+            <td>
+                <tt>1.0 - 255.0</tt>
+            </td>
+        </tr>        
+        <tr><th>How to Set:</th><td>
+            <pre>MMALCameraConfig.DigitalGain = 3.0;</pre>
         </td></tr>
     </tbody></table>
     
@@ -642,24 +654,18 @@ MMALCameraConfig.Annotate = new AnnotateImage
 
 ## Encoding
 
-In MMALSharp, certain Components provide the ability to have their encoding type and pixel format changed, namely the Camera, Encoder/Decoder, Splitter and Resizer components. 
+In MMALSharp, certain components provide the ability to have their encoding type and pixel format changed, such as the Camera, Encoder/Decoder, Splitter and Resizer components. 
 
 A user is able to change the encoding type and pixel format used by a Component by using one of the Encoding formats available in the `MMALSharp.Native.MMALEncoding` class.
 
-To change the encoding of the Camera component, there are specific `MMALCameraConfig` properties that you can adjust prior to initialising the Camera component, i.e prior to calling `MMALCamera.Instance`. The encoding type set against these properties will dictate which raw encoding type is used when sending data from the camera sensor.
+To change the encoding of the Camera component, there are specific `MMALCameraConfig` properties that you can adjust prior to initialising the Camera component, i.e prior to calling `ConfigureCameraSettings()`. The encoding type set against these properties will dictate which raw encoding type is used when sending data from the camera sensor.
 
 ```
-MMALCameraConfig.StillEncoding
-MMALCameraConfig.StillSubFormat
-
-MMALCameraConfig.VideoEncoding
-MMALCameraConfig.VideoSubformat
-
-MMALCameraConfig.PreviewEncoding
-MMALCameraConfig.PreviewSubformat
+MMALCameraConfig.Encoding
+MMALCameraConfig.EncodingSubFormat
 ```
 
-For all other components, the encoding type is specified when configuring the output port of your respective downstream component, i.e when calling `ConfigureOutputPort`.
+For all other components, the encoding type is specified via a `MMALPortConfig` object when configuring the input/output port of your respective component, i.e when calling `ConfigureInputPort`/`ConfigureOutputPort`.
 
 <a name="camera-mode" />
 
@@ -877,11 +883,12 @@ var config = new PreviewOverlayConfiguration
 
 ## Video stabilisation
 
-Enables video stabilisation support when recording video
+Enables video stabilisation support when recording video. Please note that enabling this config will cause the video recording
+to be cropped by a small percentage to compensate for the stabilisation being carried out.
 
 <table><tbody>
         <tr><th>Instance property</th><td><tt>MMALCameraConfig.VideoStabilisation</tt></td></tr>    
-        <tr><th>Default Value</th><td><tt>true</tt></td></tr>        
+        <tr><th>Default Value</th><td><tt>false</tt></td></tr>        
         <tr><th>Possible Values</th>
             <td>
                 <tt>true</tt>, <tt>false</tt>
