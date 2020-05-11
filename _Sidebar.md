@@ -4,6 +4,8 @@
 
 [Sony IMX219](https://github.com/techyian/MMALSharp/wiki/Sony-IMX219-Camera-Module)
 
+[Sony IMX477](https://github.com/techyian/MMALSharp/wiki/Sony-IMX477-Camera-Module)
+
 [Install guide](https://github.com/techyian/MMALSharp/wiki/Setting-up-the-Raspberry-Pi-camera-module)
 
 ## MMAL
