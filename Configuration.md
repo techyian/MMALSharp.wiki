@@ -55,9 +55,7 @@
 
 ### Debugging
 
-When in debug mode, MMALSharp will write additional information to the logs; the additional logging will not be necessary under normal operation as it will cause the output file to grow in size quite quickly depending on what operation you're carrying out with the camera. The messages are helpful to indicate any potential issues during capture. 
-
-`MMALCameraConfig.Debug = true;`
+In MMALSharp there is a configuration property named `MMALCameraConfig.Debug` which allows you to enable verbose logging. This will cause additional logging to be written and should only be used to help diagnose any issues that may occur when using the library. 
 
 If further debugging is required, you can enable the native MMAL debugging logs as seen below:
 
