@@ -22,6 +22,8 @@
 
 [Configuration](https://github.com/techyian/MMALSharp/wiki/Configuration)
 
+[Handling data](https://github.com/techyian/MMALSharp/wiki/Handling-data-in-MMALSharp)
+
 [Unit tests](https://github.com/techyian/MMALSharp/wiki/Unit-tests)
 
 [FAQ](https://github.com/techyian/MMALSharp/wiki/Frequently-asked-questions)
