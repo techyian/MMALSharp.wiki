@@ -22,7 +22,7 @@
     1. <a href="#Encode-Decode-Video-FileStream-Decode2Splitter2Encode">Decode -> Splitter -> Encode</a>
     1. <a href="#Encode-Decode-Video-FileStream-Decode2Splitter2Resizer2Encode">Decode -> Splitter -> Resizer -> Encode</a>
 1. <a href="#Static-Overlay">Static render overlay</a>
-1. FFmpeg
+1. <a href="#External-Process">External process e.g. FFmpeg, cvlc</a>
     1. <a href="#RTMP-Streaming">FFmpeg - RTMP streaming</a>
     1. <a href="#Raw-Video-Convert">FFmpeg - Raw video convert</a>
     1. <a href="#Images-To-Video">FFmpeg - Images to video</a>
@@ -679,6 +679,15 @@ public async Task StaticOverlayExample()
 
 In this example, we are using an unencoded YUV420 image and configuring the renderer using the settings in `overlayConfig`. 
 
+
+<a name="External-Process" />
+
+MMALSharp supports external processes to be launched and piped to throughout the duration of camera/standalone processing. Example processes which can be launched include FFmpeg and cvlc. MMALSharp uses the `ExternalProcessCaptureHandler`
+class to manage the lifetime of external processes and the use of this capture handler differs somewhat to the other capture handler's seen in this library. The `ExternalProcessCaptureHandler` class exposes a `ProcessExternalAsync` method
+which returns a task to represent the external process; it is important to note that this method does not replace the `ProcessAsync` method found on the `MMALCamera`/`MMALStandalone` class, the two are intended to be used together and held within a `Task.WhenAll` call. Internally, MMALSharp is able to correctly manage the lifetime of your external process so it is piped to and terminated cleanly. This functionality is new to v0.7 and brings both asynchrony and performance improvements (around 10-15% better than v0.6) when using external processes.
+
+The below examples show how to use the `ExternalProcessCaptureHandler` class in order to pipe to FFmpeg.
+
 <a name='RTMP-Streaming'/>
 
 ## FFmpeg - RTMP streaming
@@ -711,7 +720,10 @@ public async Task FFmpegRTMPStreaming()
         var cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
           
         // Take video for 3 minutes.
-        await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
+        await Task.WhenAll(new Task[] {
+	    ffCaptureHandler.ProcessExternalAsync(cts.Token),
+	    cam.ProcessAsync(cam.Camera.VideoPort, cts.Token),
+	});
     }
 
     // Only call when you no longer require the camera, i.e. on app shutdown.
@@ -726,7 +738,18 @@ If you intend on using the YouTube live streaming service, you will need to crea
 
 ```csharp
 public static FFmpegCaptureHandler RTMPStreamerWithAudio(string streamName, string streamUrl)
-            => new FFmpegCaptureHandler($"-re -ar 44100 -ac 2 -acodec pcm_s16le -f s16le -ac 2 -i /dev/zero -f h264 -i - -vcodec copy -acodec aac -ab 128k -g 50 -strict experimental -f flv -metadata streamName={streamName} {streamUrl}");
+{
+    var opts = new ExternalProcessCaptureHandlerOptions
+    {
+        Filename = "ffmpeg",
+        Arguments = $"-re -ar 44100 -ac 2 -acodec pcm_s16le -f s16le -ac 2 -i /dev/zero -f h264 -i - -vcodec copy -acodec aac -ab 128k -g 50 -strict experimental -f flv -metadata streamName={streamName} {streamUrl}",
+        EchoOutput = echoOutput,
+        DrainOutputDelayMs = 500, // default
+        TerminationSignals = ExternalProcessCaptureHandlerOptions.SignalsFFmpeg
+    };
+    
+    return new ExternalProcessCaptureHandler(opts);    
+}
 ```
 
 Please see [here](https://github.com/techyian/MMALSharp/issues/66) which discusses the issue in-depth.
@@ -762,7 +785,10 @@ public async Task FFmpegRawVideoConvert()
         var cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
                 
         // Take video for 3 minutes.
-        await cam.ProcessAsync(cam.Camera.VideoPort, cts.Token);
+	await Task.WhenAll(new Task[] {
+	    ffCaptureHandler.ProcessExternalAsync(cts.Token),
+	    cam.ProcessAsync(cam.Camera.VideoPort, cts.Token),
+	});
     }
 
     // Only call when you no longer require the camera, i.e. on app shutdown.
