@@ -682,6 +682,8 @@ In this example, we are using an unencoded YUV420 image and configuring the rend
 
 <a name="External-Process" />
 
+## External Processes
+
 MMALSharp supports external processes to be launched and piped to throughout the duration of camera/standalone processing. Example processes which can be launched include FFmpeg and cvlc. MMALSharp uses the `ExternalProcessCaptureHandler`
 class to manage the lifetime of external processes and the use of this capture handler differs somewhat to the other capture handler's seen in this library. The `ExternalProcessCaptureHandler` class exposes a `ProcessExternalAsync` method
 which returns a task to represent the external process; it is important to note that this method does not replace the `ProcessAsync` method found on the `MMALCamera`/`MMALStandalone` class, the two are intended to be used together and held within a `Task.WhenAll` call. Internally, MMALSharp is able to correctly manage the lifetime of your external process so it is piped to and terminated cleanly. This functionality is new to v0.7 and brings both asynchrony and performance improvements (around 10-15% better than v0.6) when using external processes.
@@ -690,7 +692,7 @@ The below examples show how to use the `ExternalProcessCaptureHandler` class in 
 
 <a name='RTMP-Streaming'/>
 
-## FFmpeg - RTMP streaming
+**FFmpeg - RTMP streaming**
 
 ```csharp
 public async Task FFmpegRTMPStreaming()
@@ -756,7 +758,7 @@ Please see [here](https://github.com/techyian/MMALSharp/issues/66) which discuss
 
 <a name='Raw-Video-Convert'/>
 
-## FFmpeg - Raw video convert
+**FFmpeg - Raw video convert**
 
 This is a useful capture mode as it will push the elementary H.264 stream into an AVI container which can be opened by media players such as VLC.
 
@@ -799,7 +801,7 @@ public async Task FFmpegRawVideoConvert()
 
 <a name='Images-To-Video'/>
 
-## FFmpeg - Images to video
+**FFmpeg - Images to video**
 
 This example will push all images processed by an image capture handler into a playable video.
 
