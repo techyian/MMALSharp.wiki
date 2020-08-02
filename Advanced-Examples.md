@@ -1017,7 +1017,7 @@ A new interface `IMotionCaptureHandler` has been added with initial support for 
 
 The `MMALCamera` API has a new method `WithMotionDetection` which allows you to configure the motion detection behaviour, including callbacks for when motion is detected, and optionally when the specified record duration has passed.
 
-The sensitivity of the frame difference technique is configured using the `Threshold` property on the `MotionConfig` class. Lower values indicate higher sensitivity, and local testing has found a range between 120-150 to be suitable for indoor detection where lighting stays relatively stable. If you wish to use this for outdoor CCTV type scenarios, you may need to play around with the threshold to reduce false positive detections.
+The sensitivity of the frame difference technique is configured using the `Threshold` property on the `MotionConfig` class. Lower values indicate higher sensitivity, and local testing has found a range between 120-150 to be suitable for indoor detection where lighting stays relatively stable. If you wish to use this for outdoor CCTV type scenarios, you may need to play around with the threshold to reduce false positive detections. (The upper bounds of this value is much larger than anything that would produce useful results.)
 
 It is important to note that internally, the frame difference technique is carried out on raw RGB24/RGB32/RGBA video frames. It will not work with H.264/MJPEG encoded or YUV pixel format frames.
 
@@ -1032,8 +1032,9 @@ public async Task DetectMotion()
     MMALCameraConfig.InlineHeaders = true;
 
     // Two capture handlers are being used here, one for motion detection and the other to record a H.264 stream.
+    // We will not record the raw stream (which would be very large and probably not useful).
     using (var vidCaptureHandler = new CircularBufferCaptureHandler(4000000, "/home/pi/videos/detections", "h264"))
-    using (var motionCircularBufferCaptureHandler = new CircularBufferCaptureHandler(4000000, "/home/pi/videos/detections", "raw"))
+    using (var motionCircularBufferCaptureHandler = new CircularBufferCaptureHandler(4000000))
     using (var splitter = new MMALSplitterComponent())
     using (var resizer = new MMALIspComponent())
     using (var vidEncoder = new MMALVideoEncoder())
@@ -1042,7 +1043,7 @@ public async Task DetectMotion()
         cam.ConfigureCameraSettings();
 
         var splitterPortConfig = new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420);
-        var vidEncoderPortConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, bitrate:             MMALVideoEncoder.MaxBitrateLevel4);
+        var vidEncoderPortConfig = new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, bitrate: MMALVideoEncoder.MaxBitrateLevel4);
 
         // The ISP resizer is being used for better performance. Frame difference motion detection will only work if using raw video data. Do not encode to H.264/MJPEG.
         // Resizing to a smaller image may improve performance, but ensure that the width/height are multiples of 32 and 16 respectively to avoid cropping.
@@ -1068,40 +1069,51 @@ public async Task DetectMotion()
         
         var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
         
-        // Here we are instructing the capture handler to record for 10 seconds once motion has been detected. A threshold of 130 is used. Lower 
-        // values indicate higher sensitivity. Suitable range for indoor detection between 120-150 with stable lighting conditions.
-        var motionConfig = new MotionConfig(TimeSpan.FromSeconds(10), 130);
+        // Here we are instructing the capture handler to use a difference threshold of 130. Lower values
+        // indicate higher sensitivity. Suitable range for indoor detection between 120-150 with stable lighting
+        // conditions. The testFrameInterval argument updates the test frame (which is compared to each new frame).
+        var motionConfig = new MotionConfig(threshold: sensitivity, testFrameInterval: TimeSpan.FromSeconds(3));
 
         await cam.WithMotionDetection(motionCircularBufferCaptureHandler, motionConfig,
-        () =>
+        async () =>
         {
             // This callback will be invoked when motion has been detected.
 
             // Stop motion detection while we are recording.
             motionCircularBufferCaptureHandler.DisableMotionDetection();
 
-            // Optional, this will begin recording the raw video frames. Produces large video files which will need encoding afterwards.
-            motionCircularBufferCaptureHandler.StartRecording();
+            // This will control the duration of the recording.
+            var ctsStopRecording = new CancellationTokenSource();
 
-            // Start recording our H.264 video.
-            vidCaptureHandler.StartRecording();
+            // This will be invoked when the token is canceled.
+            ctsStopRecording.Token.Register(() =>
+            {
+                // We want to re-enable the motion detection.
+                motionCircularBufferCaptureHandler.EnableMotionDetection();
 
-            // (Optionally) Request a key frame to be immediately generated by the video encoder.
-            vidEncoder.RequestIFrame();
-        }, () =>
-        {
-            // This callback will be invoked when the record duration has passed.
+                // Stop recording on our capture handler.
+                vidCaptureHandler.StopRecording();
 
-            // We want to re-enable the motion detection.
-            motionCircularBufferCaptureHandler.EnableMotionDetection();
+                // Create a new file for our next recording run.
+                vidCaptureHandler.Split();
+            });
 
-            // Stop recording on our capture handlers.
-            motionCircularBufferCaptureHandler.StopRecording();
-            vidCaptureHandler.StopRecording();
+            // Record for 10 seconds
+            ctsStopRecording.CancelAfter(10 * 1000);
 
-            // Optionally create two new files for our next recording run.
-            vidCaptureHandler.Split();
-            motionCircularBufferCaptureHandler.Split();
+            // Record until the duration passes or the overall motion detection token expires. Passing
+            // vidEncoder.RequestIFrame to StartRecording initializes the clip with a key frame just
+            // as the capture handler begins recording.
+            await Task.WhenAny(
+                vidCaptureHandler.StartRecording(vidEncoder.RequestIFrame, ctsStopRecording.Token),
+                cts.Token.AsTask()
+            );
+
+            // Stop the recording if the overall motion detection token expired
+            if (!recordingCTS.IsCancellationRequested) 
+            {
+                recordingCTS.Cancel();
+            }
         })
         .ProcessAsync(cam.Camera.VideoPort, cts.Token);
     }
