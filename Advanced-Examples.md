@@ -1050,8 +1050,6 @@ public async Task DetectMotion()
         var resizerPortConfig = new MMALPortConfig(MMALEncoding.RGB24, MMALEncoding.RGB24, width: 640, height: 480);
 
         splitter.ConfigureInputPort(new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420), cam.Camera.VideoPort, null);
-        splitter.ConfigureOutputPort(0, splitterPortConfig, null);
-        splitter.ConfigureOutputPort(1, splitterPortConfig, null);
 
         resizer.ConfigureOutputPort<VideoPort>(0, resizerPortConfig, motionCircularBufferCaptureHandler);
 
@@ -1123,6 +1121,15 @@ public async Task DetectMotion()
 }
 ```
 
+You may also provide a pathname to a mask bitmap. Fully-black pixels indicate the areas which are not processed by the difference algorithm. The mask must match the raw stream size and color depth (for the example above, 640 x 480 x 24 bits). Use a BMP file to avoid unexpected side-effects of compression artifacts in formats like JPG. Set the `MotionConfig.MotionMaskPathname` property, or set the `motionMaskPathname` constructor argument:
+
+```csharp
+var motionConfig = new MotionConfig(
+    threshold: sensitivity, 
+    testFrameInterval: TimeSpan.FromSeconds(3),
+    motionMaskPathname: "/home/pi/motion_mask.bmp"
+);
+```
 
 <a name='ISPComponent'/>
 
