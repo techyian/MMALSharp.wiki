@@ -1015,7 +1015,7 @@ public async Task StoreMotionVectors()
 
 A new interface `IMotionCaptureHandler` has been added with initial support for Frame Difference motion detection being included in the `CircularBufferCaptureHandler` class. This motion detection technique works by initially taking a test frame which is used as the 'background' image, with subsequent frames being tested against it to check for differences above a specified threshold value. 
 
-The `MMALCamera` API has a new method `WithMotionDetection` which allows you to configure the motion detection behaviour, including callbacks for when motion is detected, and optionally when the specified record duration has passed.
+The `MMALCamera` API has a new method `WithMotionDetection` which allows you to configure the motion detection behaviour, including callbacks for when motion is detected.
 
 The sensitivity of the frame difference technique is configured using the `Threshold` property on the `MotionConfig` class. Lower values indicate higher sensitivity, and local testing has found a range between 120-150 to be suitable for indoor detection where lighting stays relatively stable. If you wish to use this for outdoor CCTV type scenarios, you may need to play around with the threshold to reduce false positive detections. (The upper bounds of this value is much larger than anything that would produce useful results.)
 
@@ -1070,7 +1070,7 @@ public async Task DetectMotion()
         // Here we are instructing the capture handler to use a difference threshold of 130. Lower values
         // indicate higher sensitivity. Suitable range for indoor detection between 120-150 with stable lighting
         // conditions. The testFrameInterval argument updates the test frame (which is compared to each new frame).
-        var motionConfig = new MotionConfig(threshold: sensitivity, testFrameInterval: TimeSpan.FromSeconds(3));
+        var motionConfig = new MotionConfig(threshold: 150, testFrameInterval: TimeSpan.FromSeconds(3));
 
         await cam.WithMotionDetection(motionCircularBufferCaptureHandler, motionConfig,
         async () =>
