@@ -1108,12 +1108,11 @@ public async Task DetectMotion()
             );
 
             // Stop the recording if the overall motion detection token expired
-            if (!recordingCTS.IsCancellationRequested) 
+            if (!ctsStopRecording.IsCancellationRequested) 
             {
-                recordingCTS.Cancel();
+                ctsStopRecording.Cancel();
             }
-        })
-        .ProcessAsync(cam.Camera.VideoPort, cts.Token);
+        }).ProcessAsync(cam.Camera.VideoPort, cts.Token);
     }
     
     // Only call when you no longer require the camera, i.e. on app shutdown.
