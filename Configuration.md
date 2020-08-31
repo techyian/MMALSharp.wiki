@@ -650,7 +650,8 @@ There are public API methods to enable and disable the annotation functionality.
                 <tt>ShowLensSettings</tt>, <tt>ShowCafSettings</tt>,
                 <tt>ShowMotionSettings</tt>, <tt>ShowFrameNumber</tt>,
                 <tt>ShowBlackBackground</tt>, <tt>ShowDateText</tt>,
-                <tt>ShowTimeText</tt>
+                <tt>ShowTimeText</tt>, <tt>DateFormat</tt>,
+                <tt>TimeFormat</tt>, <tt>RefreshRate</tt>
             </td>
         </tr>        
         <tr><th>How to Set:</th><td>
@@ -658,7 +659,10 @@ There are public API methods to enable and disable the annotation functionality.
 MMALCameraConfig.Annotate = new AnnotateImage
 { 
     ShowDateText = true, 
-    ShowTimeText = true 
+    ShowTimeText = true,
+    DateFormat = "dd/MM/yyyy",
+    TimeFormat = "HH:mm",
+    RefreshRate = DateTimeTextRefreshRate.Minutes
 };     </pre>
         </td></tr>
     </tbody></table>
