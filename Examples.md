@@ -653,7 +653,7 @@ public async Task ResizerComponentExample()
 
 Version 0.3 brings the ability to print out the current component pipeline you have configured - this can be useful when using many components and encoders (such as the splitter). 
 
-Calling the `PrintPipeline()` method on the `MMALCamera` instance will print your current pipeline to the console window.
+Calling the `PrintPipeline()` method on the `MMALCamera` instance will print your current pipeline to the log. Debug logging must be enabled.
 
 ```csharp
 public async Task PrintComponentPipeline()
