@@ -42,7 +42,7 @@ public async Task TakePictureManual()
         imgCaptureHandler.Manipulate(context =>
         {
             context.Apply(new SharpenProcessor());
-        }, new ImageContext(MMALCameraConfig.StillResolution));
+        }, ImageFormat.Jpeg);
         
         // Camera warm up time
         await Task.Delay(2000);        
@@ -83,7 +83,7 @@ public async Task TakePictureManual()
         imgCaptureHandler.Manipulate(context =>
         {
             context.Apply(new EdgeDetection(EDStrength.High));
-        }, new ImageContext(MMALCameraConfig.StillResolution));
+        }, ImageFormat.Jpeg);
         
         // Camera warm up time
         await Task.Delay(2000);        
@@ -124,7 +124,7 @@ public async Task TakePictureManual()
         imgCaptureHandler.Manipulate(context =>
         {
             context.Apply(new GaussianProcessor(GaussianMatrix.Matrix3x3));
-        }, new ImageContext(MMALCameraConfig.StillResolution));
+        }, ImageFormat.Jpeg);
         
         // Camera warm up time
         await Task.Delay(2000);        
@@ -165,7 +165,7 @@ public async Task TakePictureManual()
         imgCaptureHandler.Manipulate(context =>
         {
             context.Apply(new BayerMetaProcessor(CameraVersion.OV5647));
-        }, new ImageContext(MMALCameraConfig.StillResolution));
+        }, ImageFormat.Jpeg);
         
         // Camera warm up time
         await Task.Delay(2000);        
@@ -215,7 +215,7 @@ public async Task TakePictureManual()
         imgCaptureHandler.Manipulate(context =>
         {
             context.Apply(new CustomConvolutionProcessor(this.TopSobelKernel, KernelWidth, KernelHeight));
-        }, new ImageContext(MMALCameraConfig.StillResolution));
+        }, ImageFormat.Jpeg);
         
         // Camera warm up time
         await Task.Delay(2000);        
