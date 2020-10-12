@@ -1013,6 +1013,10 @@ public async Task StoreMotionVectors()
 
 ## Motion Detection - Frame Difference
 
+| :warning: Motion detection has changed significantly in v0.7. This section is obsolete. A new separate topic is being written and should be available shortly. |
+| --- |
+
+
 A new interface `IMotionCaptureHandler` has been added with initial support for Frame Difference motion detection being included in the `CircularBufferCaptureHandler` class. This motion detection technique works by initially taking a test frame which is used as the 'background' image, with subsequent frames being tested against it to check for differences above a specified threshold value. 
 
 The `MMALCamera` API has a new method `WithMotionDetection` which allows you to configure the motion detection behaviour, including callbacks for when motion is detected.
