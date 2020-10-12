@@ -10,9 +10,12 @@
 
 1. <a href="#Sharpen">Sharpen</a>
 1. <a href="#Edge-Detection">Edge Detection</a>
+1. <a href="#Line-Detection">Line Detection</a>
 1. <a href="#Gaussian-Blur">Gaussian Blur</a>
+1. <a href="#Box-Blur">Box Blur</a>
 1. <a href="#Bayer-Metadata">Strip Bayer metadata</a>
 1. <a href="#Custom-Convolution">Custom convolution</a>
+1. <a href="#Convolution-Cells">Advanced: convolution cell counts</a>
 
 Most of the image processing techniques available currently in MMALSharp are based on Matrix Convolutions which can be found on [Wikipedia](https://en.wikipedia.org/wiki/Kernel_(image_processing)).
 
@@ -96,6 +99,56 @@ public async Task TakePictureManual()
 
 ```
 
+<a name='Line-Detection'/>
+
+## Line Detection
+
+Line detection detects edges with specific orientations:
+
+* Horizontal
+* Vertical
+* Diagonal Down (sloping down left-to-right)
+* Diagonal Up (sloping up left-to-right)
+* Sobel Horizontal
+* Sobel Vertical
+
+Sobel filters apply a softening effect to reduce sensitivity to noise.
+
+```csharp
+public async Task TakePictureManual()
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+    using (var imgEncoder = new MMALImageEncoder())
+    using (var nullSink = new MMALNullSinkComponent())
+    {
+        cam.ConfigureCameraSettings();
+        
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, quality: 90);
+
+        // Create our component pipeline.         
+        imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
+                
+        cam.Camera.StillPort.ConnectTo(imgEncoder);                    
+        cam.Camera.PreviewPort.ConnectTo(nullSink);
+        
+        imgCaptureHandler.Manipulate(context =>
+        {
+            context.Apply(new LineDetection(LineDetectionType.Vertical));
+        }, ImageFormat.Jpeg);
+        
+        // Camera warm up time
+        await Task.Delay(2000);        
+        await cam.ProcessAsync(cam.Camera.StillPort);
+    }
+
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
+
+```
+
 <a name='Gaussian-Blur'/>
 
 ## Gaussian Blur
@@ -124,6 +177,47 @@ public async Task TakePictureManual()
         imgCaptureHandler.Manipulate(context =>
         {
             context.Apply(new GaussianProcessor(GaussianMatrix.Matrix3x3));
+        }, ImageFormat.Jpeg);
+        
+        // Camera warm up time
+        await Task.Delay(2000);        
+        await cam.ProcessAsync(cam.Camera.StillPort);
+    }
+
+    // Only call when you no longer require the camera, i.e. on app shutdown.
+    cam.Cleanup();
+}
+
+```
+
+<a name='Box-Blur'/>
+
+## Box Blur
+
+Box blur is a different blurring effect best-suited to natural scenes (few edges and hard corners).
+
+```csharp
+public async Task TakePictureManual()
+{                        
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+    using (var imgEncoder = new MMALImageEncoder())
+    using (var nullSink = new MMALNullSinkComponent())
+    {
+        cam.ConfigureCameraSettings();
+        
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.RGB24, quality: 90);
+
+        // Create our component pipeline.         
+        imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
+                
+        cam.Camera.StillPort.ConnectTo(imgEncoder);                    
+        cam.Camera.PreviewPort.ConnectTo(nullSink);
+        
+        imgCaptureHandler.Manipulate(context =>
+        {
+            context.Apply(new BoxBlur());
         }, ImageFormat.Jpeg);
         
         // Camera warm up time
@@ -228,3 +322,12 @@ public async Task TakePictureManual()
 
 ```
 
+<a name='Convolution-Cells'/>
+
+## Advanced: convolution cell counts
+
+Each convolution class constructor has an override which accepts two additional integer arguments: `horizontalCellCount` and `verticalCellCount`. This lets you fine-tune convolution processing for performance-sensitive uses.
+
+A parallel processing algorithm applies the convolutions to the images. It does this by dividing the image into an array of rectangles. The library has preset values for all of the V1, V2, and HQ camera resolutions, but you can supply custom values using these alternate constructors. You should choose values that divide evenly into the horizontal and vertical resolutions. On a Raspberry Pi 4B, a total cell count in the range of 700 to 1100 cells provides the best throughput. For example, the 1920 x 1080 resolution has a default horizontal and vertical cell count of 30, yielding 900 total cells which are 64 x 36 pixels each.
+
+For maximum performance, you can apply convolutions to raw image data. In these cases you must account for buffer padding -- the raw buffer's horizontal size will be aligned to the next highest 32-byte value, and the vertical size will be aligned to the next highest 16-byte value. The raw buffer for a 1920 x 1080 image is sized at 1920 x 1088, so the default cell counts become 30 x 32, for a total of 960 cells at 64 x 34 pixels per cell.
