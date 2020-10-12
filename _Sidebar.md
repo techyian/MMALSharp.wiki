@@ -34,6 +34,8 @@
 
 [Advanced Examples](https://github.com/techyian/MMALSharp/wiki/Advanced-Examples)
 
+[CCTV and Motion Detection](https://github.com/techyian/MMALSharp/wiki/CCTV-and-Motion-Detection)
+
 [Image Processing](https://github.com/techyian/MMALSharp/wiki/Image-Processing)
 
 [Websocket Streaming - Bobcat](https://github.com/techyian/Bobcat)
