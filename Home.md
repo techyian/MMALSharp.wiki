@@ -34,6 +34,7 @@ So far, the library has been tested on the following Raspberry Pi devices:
 * Raspberry Pi 1 Model B (512mb)
 * Raspberry Pi Zero
 * Raspberry Pi 2 Model B
+* Raspberry Pi 4 Model B
 
 Both the SUNNY and Sony IMX219 camera modules are working as expected.
 
