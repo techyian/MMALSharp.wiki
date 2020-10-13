@@ -18,8 +18,8 @@
     1. <a href="#Video">Recording video</a>
     1. <a href="#Snapshots">High-resolution snapshots</a>
 1. Advanced Usage
-    1. <a href="#Plugins">Algorithm plug-in model</a>
     1. <a href="#RealTime">Real-time streaming visualisation</a>
+    1. <a href="#Plugins">Algorithm plug-in model</a>
     1. <a href="#CellCount">Resolution / cell-count reference</a>
 
 # Motion Detection Basics
@@ -387,17 +387,108 @@ The changes here are easy to follow. The image encoder continously feeds new JPE
 
 <a name='Plugins'/>
 
-## Algorithm plug-in model
-
-Content TBD
-
-<a name='RealTime'/>
-
 ## Real-time streaming visualisation
 
-Content TBD
+The true effects of trial-and-error configuration of motion detection parameters can be difficult to judge. The library makes it possible to visualise the motion detection algorithm at work using a third variation on the `FrameBufferCaptureHandler` constructor and the `EnableAnalysis` method on the motion algorithm, which routes the contents of an analysis frame buffer to any standard output capture handler. Note that the output is raw frame data, so it won't be of much use without some sort of encoding. The example below sets up the output as an MJPEG stream you can view from a browser by piping it through ffmpeg and VLC.
+
+Note that you may not want to run this example without a reliable cooling fan. This example is a _very_ heavy workload for a Raspberry Pi. In addition to the GPU work to run the camera, parallel-processing full-motion video frames to detect motion, and generating an analysis image for every frame, we're also software-encoding that raw frame data stream to an h.264 stream in an ffmpeg process, then transcoding the h.264 stream to an MJPEG stream served over HTTP by VLC -- possibly over WiFi.
+
+```csharp
+public async Task VisualiseMotionDetection(int totalSeconds)
+{
+    var cam = MMALCamera.Instance;
+
+    // Set 640 x 480 at 20 FPS.
+    MMALCameraConfig.Resolution = new Resolution(640, 480);
+    MMALCameraConfig.SensorMode = MMALSensorMode.Mode7;
+    MMALCameraConfig.Framerate = 20;
+    cam.ConfigureCameraSettings();
+
+    // Use the default configuration.
+    var motionConfig = new MotionConfig(algorithm: new MotionAlgorithmRGBDiff());
+
+    // Helper method to configure ExternalProcessCaptureHandlerOptions. There are
+    // many optional arguments but they are generally optimized for the recommended
+    // 640 x 480-based motion detection image stream.
+    var raw_to_mjpeg_stream = var raw_to_mjpeg_stream = VLCCaptureHandler.StreamRawRGB24asMJPEG();
+
+    // This manages the ffmpeg and clvc processes running under a separate bash shell.
+    using (var shell = new ExternalProcessCaptureHandler(raw_to_mjpeg_stream))
+
+    // This version of the constructor is specific to running in analysis mode. The null
+    // argument could be replaced with a motion detection delegate like those provided to
+    // cam.WithMotionDetection() for normal motion detection usage.
+    using (var motion = new FrameBufferCaptureHandler(motionConfig, null))
+
+    // Although we've already set the camera resolution, this allows us to specify the raw
+    // format required to drive the motion detection algorithm.
+    using (var resizer = new MMALIspComponent())
+    {
+        // This tells the algorithm to generate the analysis images and feed them
+        // to an output capture handler (in this case our ffmpeg / cvlc pipeline).
+        motionAlgorithm.EnableAnalysis(shell);
+
+        resizer.ConfigureOutputPort<VideoPort>(0, new MMALPortConfig(MMALEncoding.RGB24, MMALEncoding.RGB24, width: 640, height: 480), motion);
+        cam.Camera.VideoPort.ConnectTo(resizer);
+
+        // Camera warm-up.
+        await cameraWarmupDelay(cam);
+
+        // Tell the user how to connect to the MJPEG stream.
+        Console.WriteLine($"Streaming MJPEG with motion detection analysis for {totalSeconds} sec to:");
+        Console.WriteLine($"http://{Environment.MachineName}.local:8554/");
+
+        // Set the duration and let it run...
+        var stoppingToken = new CancellationTokenSource(TimeSpan.FromSeconds(totalSeconds));
+        await Task.WhenAll(new Task[]{
+                shell.ProcessExternalAsync(stoppingToken.Token),
+                cam.ProcessAsync(cam.Camera.VideoPort, timeout.Token),
+            }).ConfigureAwait(false);
+    }
+    cam.Cleanup();
+}
+```
+
+A sample analysis image is shown below. It isn't much to look at in the form of a single static image, but we can use this to explain the content of the analysis visualisation. In this case, the camera is detecting motion on a television news program. The blob at the top center is caused by a running ceiling fan's reflection on the glass in a picture frame.
+
+![sample](https://user-images.githubusercontent.com/794270/92509770-c6dfb100-f1d8-11ea-858f-a07abc1fcb6c.png)
+
+The faint grid of gray dots represents the corners of the motion detection cells. The image content is converted to grayscale. The brightness of each pixel represents the strength of the RGB difference between the test frame and the current frame, and cells that represent detected motion (because the changed pixel count exceeded the configured percentage) are highlighted in a magenta color. When the analysis is running in full-motion, these color effects make it very easy to see just how the algorithm is working with the current settings.
+
+ Finally, a short colored bar is drawn across the top of the image representing the total number of cells that detected motion. The line is green if no motion was detected, or red when enough motion has been detected to invoke the motion event handler callback.
 
 <a name='CellCount'/>
+
+## Algorithm plug-in model
+
+The MMALSharp library currently provides just one motion detection algorithm: RGB summing / differencing in the `MotionDetectionRGBDiff` class. However, the frame differencing motion detection system is designed as a plug-in model. The library handles storing and updating the test frame, collecting each new full frame for comparison, storing any configured mask bitmap, and managing the processing cells, but the analysis of the two frames and the motion detection decision is offloaded to the algorithm implementation.
+
+Because these algorithms involve parallel processing, you should be aware of several thread safety / processing considerations:
+
+* Parallel threads must _never_ read or write the same properties or fields.
+* Parallel threads can safely access _different_ array elements in a shared array -- meaning each thread must uniquely "own" some portion of the array and no other thread will access those array elements.
+* Methods invoked in parallel can safely use by-value arguments (the method receives a local copy).
+* Methods invoked in parallel must never include by-reference arguments except when the referenced object exposes thread-safe content like array fields (used as described above).
+* Structs which only expose value-type fields (int, bool, etc.) are passed by-value and are thread safe as arguments to methods invoked in parallel.
+* Fields can be as much as ten times faster than properties, an important consideration in high performance procesing paths.
+
+The algorithm can interact with a `FrameDiffDriver` object which is the library object that owns and controls the algorithm. This object exposes the frame-level fields used during motion detection -- images in the form of `TestFrame`, `CurrentFrame`, and `FrameMask` byte arrays, an array of `Rectangle` structs defining the cell grid as the `CellRect` field, and a `CellDiff` integer array which should reflect the degree of change represented by each cell.
+
+A new algorithm should implement `IMotionAlgorithm` and can optionally derive from `MotionAlgorithmBase`. You can require custom configuration settings in the algorithm constructor. The interface will require you to implement several methods.
+
+Generally you should refer to the `MotionDetectionRGBDiff` source code as a guide to creating a new motion detection algorithm, but some general guidelines follow to help orient you.
+
+`FirstFrameCompleted` is called once when the driver has a full frame available, at which point it is able to provide a `FrameAnalysisMetadata` structure. This structure reflects the frame width, height, bytes per pixel, stride, cell width, and cell height. It also provides an `ImageContext` which the algorithm can store as a template to pass to the output handler when analysis mode is activated.
+
+`ResetAnalyser` can be invoked to reset any stateful information when the driver itself has been reset (typically when motion detection is disabled then re-enabled). This could be useful for analysis which spans multiple frames, for example (which is common in some Gaussian distribution techniques).
+
+`DetectMotion` is the heart of the operation. It returns a bool which indicates whether motion was detected for that test frame. Internally, it will run a `Parallel.ForEach` operation against the cells, invoking a private cell analysis function.
+
+`EnableAnalysis` and `DisableAnalysis` should set a flag to control whether analysis mode is active. When analysis is active, `DetectMotion` should alter a local byte array matching the layout of the driver frame buffers. For each frame, this will be handed off to the analysis output capture handler using the template `ImageContext` provided in the `FirstFrameCompleted` method.
+
+If your algorithm derives from `MotionAlgorithmBase`, when running in analysis mode it can invoke a couple of utility methods in the base class. `HighlightCell` draws a box around a given cell, and `DrawIndicatorBlock` draws a color-filled rectangle somewhere in the image. The provided algorithm uses this to display the amount of cell-level motion detected in each frame, but it could also be used as a visual indicator of other internal states. These are typically called at the end of `DetectMotion`.
+
+<a name='RealTime'/>
 
 ## Resolution / cell-count reference
 
