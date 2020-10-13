@@ -10,8 +10,9 @@
 
 1. Motion Detection Basics
     1. <a href="#FrameDiff">Frame differencing</a>
-    1. <a href="#MotionMask">Motion mask</a>
-    1. <a href="#Configuration">Configuration and tuning</a>
+    1. <a href="#MotionMask">Configuration: Motion mask</a>
+    1. <a href="#TestFrames">Configuration: Test frames</a>
+    1. <a href="#Sensitivity">Configuration: Sensitivity</a>
 1. CCTV (Security Cameras)
     1. <a href="#DetectionEvents">Detection events</a>
     1. <a href="#Video">Recording video</a>
@@ -34,7 +35,7 @@ At the most basic level, the algorithm compares individual pixels. This is calle
 
 Typically motion detection doesn't require or benefit from high resolution. 640 x 480 should be adequate, although you should always feed raw RGB24, RGB32, or RGBA images into the system. Image artifacts from lossy compression algorithms like h.264 will be mistaken for motion and the RGB summing algorithm is not compatible with the YUV pixel format. At 640 x 480 x RGB24, a Raspberry Pi 4B can easily process full-motion video using the provided algorithms (an improvement over v0.6 which could only process about 5 frames per second on the same hardware).
 
-The new `FrameBufferCaptureHandler` class provides management and control of motion detection. The following example demonstrates the most basic possible motion detection. This does nothing but write messages to the console when motion is detected.
+The new `FrameBufferCaptureHandler` class provides management and control of motion detection. The following example demonstrates the most basic possible motion detection. This does nothing but write messages to the console when motion is detected. Later we'll see more complete examples that capture video and snapshots.
 
 ```csharp
 public async Task SimpleMotionDetection(int totalSeconds)
@@ -90,15 +91,46 @@ public async Task SimpleMotionDetection(int totalSeconds)
 }
 ```
 
+The `WithMotionDetection` method configures the camera processing loop for motion detection by identifying the `FrameBufferCaptureHandler` responsible for motion detection, the `MotionConfig` defining the applicable settings, and an asynchronous callback which is invoked when motion is detected.
+
+**IMPORTANT: It is your responsibility to ensure _all_ exceptions are handled inside your callback.**
+
+The callback is an event handler, which means it is an `async void` delegate. Event handlers are the only scenario in .NET applications where `async void` is an acceptable method signature (versus the common `async Task` signature). Since it returns `void` instead of `Task`, there is no enclosing method which can intercept an exception, and unhandled exceptions will immediately terminate the process.
+
 <a name='MotionMask'/>
 
-## Motion mask
+## Configuration: Motion mask
+
+Motion detection commonly requires ignoring areas of the camera view where real or apparent motion may occur that is not of interest. The library allows you to configure a mask bitmap to define areas to be ignored.
+
+Masking is especially useful for outdoor scenes where "background" motion like trees, clouds, or passing vehicular traffic may trigger unwanted events. Masking can also be helpful indoors where changes like reflections in a picture frame, movement on a television screen, or even blinking LEDs on electronic devices may be mistaken as motion.
+
+The mask bitmap must be the same size and color depth as the motion detection frames, and the file format should be either BMP or PNG format. The library can also load a JPG mask file, but this is not recommended as compression artifacts may produce inaccuracies.
+
+Fully-black pixels in the mask will be ignored -- they will always be treated as if no motion has occurred. Thus, the easiest way to create a mask is to capture a still picture (for example, using the `raspistill` utility with a `-e BMP` or `-e PNG` encoding switch) and load that into any image editor to blank out the unwanted regions.
+
+The mask is specified as a pathname in the `MotionConfig` constructor:
+
+```csharp
+var motionConfig = new MotionConfig(
+    algorithm: new MotionAlgorithmRGBDiff(),
+    maskBitmap: "/home/pi/images/motionmask.bmp"
+);
+```
+
+An exception will be thrown if the mask cannot be found, or if the resolution or color-depth does not match the motion detection image configuration (in these examples, that is always 640 x 480 x RGB24).
+
+Testing seems to indicate there is no discernable performance difference when a mask is used.
+
+<a name='TestFrames'/>
+
+## Configuration: Test frames
 
 Content TBD
 
-<a name='Configuration'/>
+<a name='Sensitivity'/>
 
-## Configuration and tuning
+## Configuration: Sensitivity
 
 Content TBD
 
