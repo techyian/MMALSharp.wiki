@@ -87,7 +87,6 @@ public async Task SimpleMotionDetection(int totalSeconds)
             })
             .ProcessAsync(cam.Camera.VideoPort, stoppingToken.Token);
     }
-
     cam.Cleanup();
 }
 ```
@@ -178,17 +177,107 @@ These are values you may want to tune for the types of motion you wish to detect
 
 <a name='DetectionEvents'/>
 
-## DetectionEvents
+## Detection events
+
+The `OnDetect` delegate that you provide to respond to motion detection events can perform any action you desire: record video, take still pictures (or both, as shown below), write to log files, send emails or mobile phone messages, and so on.
+
+The examples in this wiki call `DisableMotionDetection` while these activities are performed, then later call `EnableMotionDetection` to re-enable notification. When called in this way, disable stops _everything_ inside the motion detection code, and the system is reset when it is re-enabled. This means the test frame update logic is interrupted, and a new test frame is stored as soon as the system is re-enabled. This is fine for simple demos, but in a more realistic usage, and particularly for CCTV where the system is running for long periods of time, you want that test frame logic to continue running in the background while your code responds to the motion event. For this reason, `DisableMotionDetection` accepts a bool argument, `disableCallbackOnly`, which allows the algorithm to continue working without invoking your delegate again.
+
+Another alternative is to design your delegate to be tolerant of multiple frequent invocations (likely one per frame, when motion is being detected), rather than disabling motion detection at all. This is probably how a more sophisticated CCTV application would be designed. For example, you might track the duration between invocations and use a `CancellationToken` timeout to periodically test for the end of a motion event. This type of design also allows your program to continue operating as if motion is still detected when there are momentary interruptions in actual detection events. The details will depend heavily on your specific needs.
 
 <a name='Video'/>
 
 ## Recording video
 
+Because video files are very large, it is impractical to simply record everything the camera sees. CCTV systems usually save short video clips when motion is detected, and the better systems continuously buffer a certain amount of video so that the stored video clip includes a time period _before_ motion was detected. The MMALSharp library has a component called the `CircularBufferCaptureHandler` which is capable of doing exactly this.
+
+The following example expands on the basic motion detection example by adding a splitter, a video encoder, and the new handler to output encoded h.264 video clips.
+
+```csharp
+public async Task RecordMotion(int totalSeconds, int recordSeconds)
+{
+    // Assumes the camera has been configured.
+    var cam = MMALCamera.Instance;
+
+    // h.264 requires key frames for the circular buffer capture handler.
+    MMALCameraConfig.InlineHeaders = true;
+
+    using (var videoCaptureHandler = new CircularBufferCaptureHandler(4000000, "/home/pi/videos/detections", "h264"));
+    using (var motionCaptureHandler = new FrameBufferCaptureHandler())
+    using (var resizer = new MMALIspComponent())
+    using (var splitter = new MMALSplitterComponent())
+    using (var videoEncoder = new MMALVideoEncoder())
+    {
+        splitter.ConfigureInputPort(new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420), cam.Camera.VideoPort, null);
+        videoEncoder.ConfigureOutputPort(new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 0, MMALVideoEncoder.MaxBitrateLevel4, null), videoCaptureHandler);
+
+        // As with the basic example, the resizer sends 640 x 480 raw frames to the motion detection handler.
+        resizer.ConfigureOutputPort<VideoPort>(0, new MMALPortConfig(MMALEncoding.RGB24, MMALEncoding.RGB24, width: 640, height: 480), motionCaptureHandler);
+
+        cam.Camera.VideoPort.ConnectTo(splitter);
+        splitter.Outputs[0].ConnectTo(resizer);
+        splitter.Outputs[1].ConnectTo(videoEncoder);
+
+        // Camera warm-up.
+        await Task.Delay(2000);
+
+        // We'll use the default settings for this example.
+        var motionConfig = new MotionConfig(algorithm: new MotionAlgorithmRGBDiff());
+
+        // Duration of the motion-detection operation.
+        var stoppingToken = new CancellationTokenSource(TimeSpan.FromSeconds(totalSeconds));
+        Console.WriteLine($"Detecting motion for {totalSeconds} seconds.");
+
+        await cam.WithMotionDetection(
+            motionCaptureHandler,
+            motionConfig,
+            // This callback will be invoked when motion has been detected.
+            async () =>
+            {
+                // When motion is detected, temporarily disable notifications
+                motionCaptureHandler.DisableMotionDetection();
+                Console.WriteLine($"\n     {DateTime.Now:hh\\:mm\\:ss} Motion detected, recording for {recordSeconds} seconds.");
+                        
+                // When the recording period expires, stop recording and re-enable capture
+                var stopRecording = new CancellationTokenSource();
+                stopRecording.Token.Register(() =>
+                {
+                    Console.WriteLine($"     {DateTime.Now:hh\\:mm\\:ss} ...recording stopped.");
+                    motionCaptureHandler.EnableMotionDetection();
+
+                    // Calling split will close the h.264 file stream and open another file to
+                    // store new circular buffer data while we wait for another motion event.
+                    videoCaptureHandler.StopRecording();
+                    videoCaptureHandler.Split();
+                });
+
+                // Start the recording countdown
+                stopRecording.CancelAfter(recordSeconds * 1000);
+
+                // Record until the duration passes or the overall motion detection token expires
+                await Task.WhenAny(
+
+                    // Calling StartRecording saves the contents of the circular buffer, then begins appending new
+                    // video frames to the buffer until StopRecording is called. The first argument is an optional
+                    // initialization Action, which in this case ensures the h.264 stream emits an IFrame.
+                    videoCaptureHandler.StartRecording(videoEncoder.RequestIFrame, stopRecording.Token),
+
+                    stoppingToken.Token.AsTask()
+                );
+
+                // If the awaiter above exited because the overall stoppingToken
+                // has expired, ensure we also terminate the ongoing recording.
+                if(!stopRecording.IsCancellationRequested) stopRecording.Cancel();
+            })
+            .ProcessAsync(cam.Camera.VideoPort, stoppingToken.Token);
+    }
+    cam.Cleanup();
+}
+```
+
 <a name='Snapshots'/>
 
 ## High-resolution snapshots
-
-Content TBD
 
 Content TBD
 
@@ -210,7 +299,7 @@ Content TBD
 
 ## Resolution / cell-count reference
 
-Although we strongly recommend using 640 x 480 x RGB24 for motion-detection, the algorithms should theoretically work with raw frame data of any resolution. The following tables indicate the cell dimensions applied to the various available camera modules and resolutions.
+Although we strongly recommend using 640 x 480 x RGB24 for motion-detection, the algorithms should theoretically work with raw frame data of any resolution. (Throughput has been measured to decrease linearlly as the resolution increases.) The following tables indicate the cell dimensions applied to the various available camera modules and resolutions.
 
 ```
 v1 camera (OV5647)
@@ -226,7 +315,7 @@ Mode Resolution   Cells     Total  Pixels
 1    1920 x 1080  30 x 30   900    64 x 36
 2,3  3280 x 2464  40 x 22   880    82 x 112
 4    1640 x 1232  40 x 22   880    41 x 56
-5    1640 x 922   40 x 23   920    41 x 40.09 :pushpin:
+5    1640 x 922   40 x 23   920    41 x 40.09 (see below)
 6    1280 x 720   20 x 36   720    64 x 20
 7     640 x 480   32 x 32   1024   20 x 15
 
@@ -238,6 +327,6 @@ Mode Resolution   Cells     Total  Pixels
 4    1012 x 760   44 x 19   836    23 x 40
 ```
 
- :pushpin: The v2 1640 x 922 resolution (mode 5) does not have a useful vertical-axis divisor. 23 vertical cells yields a cell size of 41 x 40.09 pixels. This means each cell will ignore the right-most column of pixels in the cell.
+:pushpin: The v2 1640 x 922 resolution (mode 5) does not have a useful vertical-axis divisor. 23 vertical cells yields a cell size of 41 x 40.09 pixels. This means each cell will ignore the right-most column of pixels in the cell.
 
 The cells are also used to parallel-process the image frames, which is why they have similar total cell counts. Around 800 cells seems to be the optimal number for parallel processing on the Raspberry Pi. The specific cell counts are then chosen to divide evenly into the various image resolutions.
