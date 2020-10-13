@@ -20,6 +20,7 @@
 1. Advanced Usage
     1. <a href="#Plugins">Algorithm plug-in model</a>
     1. <a href="#RealTime">Real-time streaming visualisation</a>
+    1. <a href="#CellCount">Resolution / cell-count reference</a>
 
 # Motion Detection Basics
 
@@ -165,7 +166,7 @@ The settings shown above are the defaults.
 
 The `rgbThreshold` setting controls change-detection sensitivity at the individual pixel level. The maximum value is 255 + 255 + 255 which is 765. Since the per-pixel RGB difference algorithm compares test frame pixels to new frame pixels, a value of 765 would only indicate a change when a fully-black pixel (RGB 0,0,0) switched to full-white (RGB 255,255,255) or vice-versa, so clearly much lower values are more useful. This sensitivity setting helps reject minor lighting changes and the like.
 
-Each image frame is subdivided into a grid of "cells" based on the image resolution. The library automatically selects the grid size. The recommended resolution for motion detection is 640 x 480 which uses a 32 x 32 grid for a total of 1024 cells. This means each cell represents 20 x 15 pixels, or 300 pixels. 
+Each image frame is subdivided into a grid of "cells" based on the image resolution. The library automatically selects the grid size. The recommended resolution for motion detection is 640 x 480 which uses a 32 x 32 grid for a total of 1024 cells. This means each cell represents 20 x 15 pixels, or 300 pixels. (The number of cells varies by resolution, but most are around 800 to 1000 -- refer to the table at the end of this section.)
 
 Each cell tracks the number of pixels that changed within the cell. When that count reaches the `cellPixelPercentage` value, the entire cell is considered to have changed. If the count is below that percentage, and the cell is considered unchanged, even if some pixels within the cell have changed. So given a 640 x 480 image using 300-pixel-count cells, the default 50% threshold means 150 pixels or more must change (exceed the `rgbThreshold`) within that cell to trigger a change for the entire cell. This setting helps reject very small sources of motion such as insects or a falling leaf.
 
@@ -204,3 +205,39 @@ Content TBD
 ## Real-time streaming visualisation
 
 Content TBD
+
+<a name='CellCount'/>
+
+## Resolution / cell-count reference
+
+Although we strongly recommend using 640 x 480 x RGB24 for motion-detection, the algorithms should theoretically work with raw frame data of any resolution. The following tables indicate the cell dimensions applied to the various available camera modules and resolutions.
+
+```
+v1 camera (OV5647)
+Mode Resolution   Cells     Total  Pixels
+1    1920 x 1080  30 x 30   900    64 x 36
+2,3  2592 x 1944  36 x 36   1296   72 x 54
+4    1296 x 972   27 x 27   729    36 x 48
+5    1296 x 730   72 x 10   720    18 x 73
+6,7   640 x 480   32 x 32   1024   20 x 15
+
+v2 camera (IMX219)
+Mode Resolution   Cells     Total  Pixels
+1    1920 x 1080  30 x 30   900    64 x 36
+2,3  3280 x 2464  40 x 22   880    82 x 112
+4    1640 x 1232  40 x 22   880    41 x 56
+5    1640 x 922   40 x 23   920    41 x 40.09 :pushpin:
+6    1280 x 720   20 x 36   720    64 x 20
+7     640 x 480   32 x 32   1024   20 x 15
+
+HQ camera (IMX477)
+Mode Resolution   Cells     Total  Pixels
+1    2028 x 1080  26 x 36   936    78 x 30
+2    2028 x 1520  26 x 38   988    78 x 40
+3    4056 x 3040  26 x 32   832   156 x 95
+4    1012 x 760   44 x 19   836    23 x 40
+```
+
+ :pushpin: The v2 1640 x 922 resolution (mode 5) does not have a useful vertical-axis divisor. 23 vertical cells yields a cell size of 41 x 40.09 pixels. This means each cell will ignore the right-most column of pixels in the cell.
+
+The cells are also used to parallel-process the image frames, which is why they have similar total cell counts. Around 800 cells seems to be the optimal number for parallel processing on the Raspberry Pi. The specific cell counts are then chosen to divide evenly into the various image resolutions.
