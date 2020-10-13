@@ -109,7 +109,7 @@ The mask bitmap must be the same size and color depth as the motion detection fr
 
 Fully-black pixels in the mask will be ignored -- they will always be treated as if no motion has occurred. Thus, the easiest way to create a mask is to capture a still picture (for example, using the `raspistill` utility with a `-e BMP` or `-e PNG` encoding switch) and load that into any image editor to blank out the unwanted regions.
 
-The mask is specified as a pathname in the `MotionConfig` constructor:
+The mask is specified as an optional pathname argument to the `MotionConfig` constructor:
 
 ```csharp
 var motionConfig = new MotionConfig(
@@ -120,13 +120,29 @@ var motionConfig = new MotionConfig(
 
 An exception will be thrown if the mask cannot be found, or if the resolution or color-depth does not match the motion detection image configuration (in these examples, that is always 640 x 480 x RGB24).
 
-Testing seems to indicate there is no discernable performance difference when a mask is used.
+Testing has not shown any discernable changes to performance when a mask is used.
 
 <a name='TestFrames'/>
 
 ## Configuration: Test frames
 
-Content TBD
+Motion detection based on frame differencing algorithms compares a test frame to newly received frames. The first full frame captured by the camera is stored as the test frame. To help compensate for gradual changes in the scene most commonly caused by lighting changes and shadows, the library is able to periodically update the test frame with a new image.
+
+These are values you will likely need to tune for the specific scene your camera is viewing.
+
+Two optional arguments to the `MotionConfig` constructor control how this works. Both values default to 3 seconds:
+
+```csharp
+var motionConfig = new MotionConfig(
+    algorithm: new MotionAlgorithmRGBDiff(),
+    testFrameInterval: TimeSpan.FromSeconds(3),
+    testFrameCooldown: TimeSpan.FromSeconds(3)
+);
+```
+
+The `testFrameInterval` defines how often the test frame is updated, and `testFrameCooldown` defines how long the scene must be "quiet" (no motion detected) before a test frame is updated. The cooldown period is checked _after_ the interval passes, so the default values of 3 seconds means it will actually update every 6 seconds at a minimum, and possibly longer if there is ongoing motion.
+
+Note that the cooldown is relative to _triggered_ motion. If the scene contains minor motion that was not sufficient to trigger a motion detection event, it's possible that the new test frame will capture a moving object. If you see this happening, simply increase the intervals, the default intervals are somewhat aggressively short.
 
 <a name='Sensitivity'/>
 
