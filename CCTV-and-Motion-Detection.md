@@ -128,9 +128,9 @@ Testing has not shown any discernable changes to performance when a mask is used
 
 Motion detection based on frame differencing algorithms compares a test frame to newly received frames. The first full frame captured by the camera is stored as the test frame. To help compensate for gradual changes in the scene most commonly caused by lighting changes and shadows, the library is able to periodically update the test frame with a new image.
 
-These are values you will likely need to tune for the specific scene your camera is viewing.
+These are values you will likely need to tune for the specific scene your camera is viewing. Although you can adjust this through trial and error, it may be easier to view the algorithm output in real-time. Refer to the streaming visualisation topic later in this area of the documentation.
 
-Two optional arguments to the `MotionConfig` constructor control how this works. Both values default to 3 seconds:
+Two optional arguments to the `MotionConfig` constructor controls how this works. Both values default to 3 seconds:
 
 ```csharp
 var motionConfig = new MotionConfig(
@@ -148,7 +148,30 @@ Note that the cooldown is relative to _triggered_ motion. If the scene contains 
 
 ## Configuration: Sensitivity
 
-Content TBD
+The library supports different motion detection algorithms, but currently only one algorithm is built in -- RGB summing (also called RGB differencing). While the core motion detection system is based on _frame_ differencing, RGB differencing is based on changes at the pixel level. Because camera image sensors are naturally "noisy", and also to help reject other sources of minor, uninteresting motion, the algorithm also requires larger-scale changes at the "cell" level. Cells are an arbitrarily-sized grid applied to the image data.
+
+The `MotionConfig` constructor requires a `motionAlgorithm` object, and the built-in `MotionAlgorithmRGBDiff` constructor accepts three optional arguments to control sensitivity:
+
+```csharp
+var motionConfig = new MotionConfig(
+    algorithm: new MotionAlgorithmRGBDiff(
+        rgbThreshold: 200,
+        cellPixelPercentage: 50,
+        cellCountThreshold: 20
+));
+```
+
+The settings shown above are the defaults.
+
+The `rgbThreshold` setting controls change-detection sensitivity at the individual pixel level. The maximum value is 255 + 255 + 255 which is 765. Since the per-pixel RGB difference algorithm compares test frame pixels to new frame pixels, a value of 765 would only indicate a change when a fully-black pixel (RGB 0,0,0) switched to full-white (RGB 255,255,255) or vice-versa, so clearly much lower values are more useful. This sensitivity setting helps reject minor lighting changes and the like.
+
+Each image frame is subdivided into a grid of "cells" based on the image resolution. The library automatically selects the grid size. The recommended resolution for motion detection is 640 x 480 which uses a 32 x 32 grid for a total of 1024 cells. This means each cell represents 20 x 15 pixels, or 300 pixels. 
+
+Each cell tracks the number of pixels that changed within the cell. When that count reaches the `cellPixelPercentage` value, the entire cell is considered to have changed. If the count is below that percentage, and the cell is considered unchanged, even if some pixels within the cell have changed. So given a 640 x 480 image using 300-pixel-count cells, the default 50% threshold means 150 pixels or more must change (exceed the `rgbThreshold`) within that cell to trigger a change for the entire cell. This setting helps reject very small sources of motion such as insects or a falling leaf.
+
+Finally, motion detection events are triggered by the total number of cells which have changed using the two processes described above. The `cellCountThreshold` defines the minimum number of cells across the entire image that must change before the motion detection callback is invoked. This helps reject somewhat larger sources of motion such as small pets or even a television screen within view (although that's more easily ignored with a mask bitmap).
+
+These are values you may want to tune for the types of motion you wish to detect. Although you can adjust this through trial and error, it may be easier to view the algorithm output in real-time. Refer to the streaming visualisation topic later in this area of the documentation.
 
 # CCTV (Security Cameras)
 
