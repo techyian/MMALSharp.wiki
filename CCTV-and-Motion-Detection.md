@@ -1,4 +1,4 @@
-| :warning: You are viewing the v0.7 Alpha documentation. If you are not cloning the latest code from this repository or using dev packages from MyGet, then you may wish to look at the v0.6 examples instead. This section is still being written for v0.7 |
+| :warning: You are viewing the v0.7 Alpha documentation. If you are not cloning the latest code from this repository or using dev packages from MyGet, then you may wish to look at the v0.6 examples instead. |
 | --- |
 
 ## Revisions
@@ -275,11 +275,113 @@ public async Task RecordMotion(int totalSeconds, int recordSeconds)
 }
 ```
 
+Other than adding the new components to the pipeline, the big change in this example is in the motion detection callback. After motion detection is disabled, we prepare a `CancellationTokenSource` with a registered callback which re-enables motion detection, stops the recording, and splits the file (which saves the recording and starts a new circular buffer in a new file). That `CancellationTokenSource` is assigned a timeout matching the desired recording duration, then we await a call to `StartRecording` on the circular buffer handler. When the `stopRecording` timeout expires, the callback runs to end the recording and we resume watching for new motion events.
+
 <a name='Snapshots'/>
 
 ## High-resolution snapshots
 
-Content TBD
+Another common CCTV scenario is to grab one (or sometimes several) high resolution still-capture images which are used as previews, attached to emails, or sent as SMS/MMS messages to mobile phones. This is easy to accomplish by adding a second `FrameBufferCaptureHandler` and an image encoder to the video recording example.
+
+```csharp
+public async Task RecordMotionWithSnapshot(int totalSeconds, int recordSeconds)
+{
+    // Assumes the camera has been configured.
+    var cam = MMALCamera.Instance;
+
+    // h.264 requires key frames for the circular buffer capture handler.
+    MMALCameraConfig.InlineHeaders = true;
+
+    using (var snapshotCaptureHandler = new FrameBufferCaptureHandler("/home/pi/images/", "jpg"))
+    using (var videoCaptureHandler = new CircularBufferCaptureHandler(4000000, "/home/pi/videos/detections", "h264"));
+    using (var motionCaptureHandler = new FrameBufferCaptureHandler())
+    using (var resizer = new MMALIspComponent())
+    using (var splitter = new MMALSplitterComponent())
+    using (var videoEncoder = new MMALVideoEncoder())
+
+    // Setting continuousCapture to true feeds every frame to the snapshotCaptureHandler
+    using (var imageEncoder = new MMALImageEncoder(continuousCapture: true))
+    {
+        splitter.ConfigureInputPort(new MMALPortConfig(MMALEncoding.OPAQUE, MMALEncoding.I420), cam.Camera.VideoPort, null);
+        videoEncoder.ConfigureOutputPort(new MMALPortConfig(MMALEncoding.H264, MMALEncoding.I420, 0, MMALVideoEncoder.MaxBitrateLevel4, null), videoCaptureHandler);
+        imageEncoder.ConfigureOutputPort(new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, quality: 90), imgCaptureHandler);
+
+        // Once again, the resizer sends 640 x 480 raw frames to the motion detection handler.
+        resizer.ConfigureOutputPort<VideoPort>(0, new MMALPortConfig(MMALEncoding.RGB24, MMALEncoding.RGB24, width: 640, height: 480), motionCaptureHandler);
+
+        cam.Camera.VideoPort.ConnectTo(splitter);
+        splitter.Outputs[0].ConnectTo(resizer);
+        splitter.Outputs[1].ConnectTo(videoEncoder);
+        splitter.Outputs[2].ConnectTo(imageEncoder);
+
+        // Camera warm-up.
+        await Task.Delay(2000);
+
+        // We'll use the default settings for this example.
+        var motionConfig = new MotionConfig(algorithm: new MotionAlgorithmRGBDiff());
+
+        // Duration of the motion-detection operation.
+        var stoppingToken = new CancellationTokenSource(TimeSpan.FromSeconds(totalSeconds));
+        Console.WriteLine($"Detecting motion for {totalSeconds} seconds.");
+
+        await cam.WithMotionDetection(
+            motionCaptureHandler,
+            motionConfig,
+            // This callback will be invoked when motion has been detected.
+            async () =>
+            {
+                // When motion is detected, temporarily disable notifications
+                motionCaptureHandler.DisableMotionDetection();
+                Console.WriteLine($"\n     {DateTime.Now:hh\\:mm\\:ss} Motion detected, recording for {recordSeconds} seconds.");
+
+                // Save a snapshot as soon as motion is detected
+                imageCaptureHandler.WriteFrame();
+
+                // When the recording period expires, stop recording and re-enable capture
+                var stopRecording = new CancellationTokenSource();
+                stopRecording.Token.Register(() =>
+                {
+                    Console.WriteLine($"     {DateTime.Now:hh\\:mm\\:ss} ...recording stopped.");
+                    motionCaptureHandler.EnableMotionDetection();
+
+                    // Calling split will close the h.264 file stream and open another file to
+                    // store new circular buffer data while we wait for another motion event.
+                    videoCaptureHandler.StopRecording();
+                    videoCaptureHandler.Split();
+                });
+
+                // Save additional snapshots 1- and 2-seconds after motion was detected
+                var snapshotOneSecond = new CancellationTokenSource();
+                var snapshotTwoSeconds = new CancellationTokenSource();
+                snapshotOneSecond.Token.Register(imageCaptureHandler.WriteFrame);
+                snapshotTwoSeconds.Token.Register(imageCaptureHandler.WriteFrame);
+
+                // Start the countdowns
+                stopRecording.CancelAfter(recordSeconds * 1000);
+                snapshotOneSecond.CancelAfter(1000);
+                snapshotTwoSeconds.CancelAfter(2000);
+
+                // Record until the duration passes or the overall motion detection token expires
+                await Task.WhenAny(
+                    videoCaptureHandler.StartRecording(videoEncoder.RequestIFrame, stopRecording.Token),
+                    stoppingToken.Token.AsTask()
+                );
+
+                // Ensure all tokens are cancelled if the overall timeout expired.
+                if(!stopRecording.IsCancellationRequested) 
+                {
+                    stopRecording.Cancel();
+                    snapshotOneSecond.Cancel();
+                    snapshotTwoSeconds.Cancel();
+                }
+            })
+            .ProcessAsync(cam.Camera.VideoPort, stoppingToken.Token);
+    }
+    cam.Cleanup();
+}
+```
+
+The changes here are easy to follow. The image encoder continously feeds new JPEG-encoded frames to our secondary frame buffer, which simply stores the image until `WriteFrame` is invoked. When motion is detected, the frame is saved to storage, and two more `CancellationTokenSource` objects are created with 1- and 2-second timeouts to call `WriteFrame` at those intervals. The motion event's video recording is accompanied by three full-resolution images.
 
 # Advanced Usage
 
