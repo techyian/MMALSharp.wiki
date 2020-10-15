@@ -48,6 +48,7 @@
     1. <a href="#video-level">Video level</a>
     1. <a href="#inline-headers">Inline headers</a>
     1. <a href="#inline-motion-vectors">Inline motion vectors</a>
+1. <a href="#user-provided-buffer-num-size">User provided buffer number and size</a>
 
 ## Introduction
 
@@ -1038,3 +1039,17 @@ motion occurred between frames.
             <pre>MMALCameraConfig.InlineMotionVectors = true;</pre>
         </td></tr>
     </tbody></table>
+
+<a name="user-provided-buffer-num-size" />
+
+## User provided camera buffer number
+
+There may be scenarios where the number of buffers used by the camera's still or video port isn't enough and you may get small performance benefits by increasing the number. The minimum number of buffers used will always be the value of `BufferNumRecommended` which is retrieved natively from the port. 
+
+`MMALCameraConfig.UserBufferNum = 10;`
+
+## User provided camera buffer size
+
+There may be scenarios where the size of buffers used by the camera's still or video port isn't enough and you may get small performance benefits by increasing the number. The minimum size of buffers used will always be the value of `BufferSizeRecommended` which is retrieved natively from the port. 
+
+`MMALCameraConfig.UserBufferSize = 20000;`
