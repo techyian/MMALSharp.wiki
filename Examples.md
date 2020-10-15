@@ -19,6 +19,8 @@
     1. <a href="#Change-Encoding-Video">Change encoding type</a>
     1. <a href="#Store-Presentation-Timestamps">Store Presentation Timestamps</a>
 1. <a href="#Splitter-Component">Splitter component</a>
+    1. <a href="#Video-Splitter-Component">Splitter component (Video port)</a>
+    1. <a href="#Image-Splitter-Component">Splitter component (Still port)</a>
 1. <a href="#Resizer-Component">Resizing components</a>
     1. <a href="#Software-Resizer-Component">Software resizing - Resizer component</a>
     1. <a href="#ISPComponent">Hardware accelerated resizing - ISP component</a>
@@ -449,7 +451,11 @@ public async Task TakeVideoManualAndSaveTimestamps()
 
 ## Splitter Component
 
-The `MMALSplitterComponent` connects exclusively to the video port of the camera component. From here, the splitter provides 4 output ports, allowing you to further extend your pipeline and produce up to 4 file outputs at any given time. 
+The `MMALSplitterComponent` can be connected to either the camera still or video port. From here, the splitter provides 4 output ports, allowing you to further extend your pipeline and produce up to 4 file outputs at any given time. By default, the splitter component is configured for use with the camera's video port, but can easily be changed in order to work with the still port instead. We will start by discussing an example when connected to the video port, and then move on to how this can be changed for the still port.
+
+<a name='Video-Splitter-Component'/>
+
+### Splitter component (Video port)
 
 In the below example we are connecting a splitter component to 4 video encoder components where the video is encoded to H.264 with a YUV420 pixel format. Each video encoder has a different port configuration where you can see the `Quality` property varies from 10-40, this sets the Quantisation value for the H.264 encoder and affects the quality of the recording via compression, 10 being highest quality and 40 being lowest.
 
@@ -559,11 +565,93 @@ public async Task VideoAndImages()
 }
 ```
 
+<a name='Image-Splitter-Component'/>
+
+### Splitter component (Still port)
+
+As mentioned earlier, the splitter component can also be connected to the camera's still port which allows you to produce 4 individual still frames at the same time. Typical use could include connecting a Resizer/ISP component, producing 4 raw outputs, or you could also produce encoded output with image encoders*.
+
+**Note:** *It should be noted that if you plan on connecting image encoders to the splitter component outputs then you will need to add a Resize/ISP component inbetween. If you do not add the Resize/ISP component between the splitter output port and the image encoder input port, then the splitter will only allow 1 image encoder to be connected to a given splitter output port. Please see [here](https://github.com/techyian/MMALSharp/issues/184). 
+
+In the below example we are connecting the camera's still port to a splitter component, from here each splitter output port is connected to a hardware accelerated ISP component and finally each ISP component is connected to a JPEG image encoder. You will notice the generic constraint applied to each splitter output port (`<SplitterStillPort>`), this is important as by default the splitter component is intended for use with video and would be passed to a `VideoOutputCallbackHandler` which is incorrect for still image usage; recreating the ports as a `SplitterStillPort` ensures the correct behaviour for still image captures.
+
+```csharp
+public async Task SplitterToImage()
+{
+    MMALCamera cam = MMALCamera.Instance;
+
+    using (var imgCaptureHandler = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+    using (var imgCaptureHandler2 = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+    using (var imgCaptureHandler3 = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+    using (var imgCaptureHandler4 = new ImageStreamCaptureHandler("/home/pi/images/", "jpg"))
+    using (var imgEncoder = new MMALImageEncoder())
+    using (var imgEncoder2 = new MMALImageEncoder())
+    using (var imgEncoder3 = new MMALImageEncoder())
+    using (var imgEncoder4 = new MMALImageEncoder())
+    using (var splitter = new MMALSplitterComponent())
+    using (var isp1 = new MMALIspComponent())
+    using (var isp2 = new MMALIspComponent())
+    using (var isp3 = new MMALIspComponent())
+    using (var isp4 = new MMALIspComponent())
+    using (var nullSink = new MMALNullSinkComponent())
+    {
+        cam.ConfigureCameraSettings();
+
+        var portConfig = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, quality: 90, userPortName: "Image Encoder 1");
+        var portConfig2 = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, quality: 90, userPortName: "Image Encoder 2");
+        var portConfig3 = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, quality: 90, userPortName: "Image Encoder 3");
+        var portConfig4 = new MMALPortConfig(MMALEncoding.JPEG, MMALEncoding.I420, quality: 90, userPortName: "Image Encoder 4");
+
+        var splitterConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420);
+
+        var resizeConfig = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 1280, height: 720);
+        var resizeConfig2 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 1024, height: 720);
+        var resizeConfig3 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 640, height: 480);
+        var resizeConfig4 = new MMALPortConfig(MMALEncoding.I420, MMALEncoding.I420, width: 620, height: 310);
+
+        // Create our component pipeline.      
+        splitter.ConfigureOutputPort<SplitterStillPort>(0, splitterConfig, null);
+        splitter.ConfigureOutputPort<SplitterStillPort>(1, splitterConfig, null);
+        splitter.ConfigureOutputPort<SplitterStillPort>(2, splitterConfig, null);
+        splitter.ConfigureOutputPort<SplitterStillPort>(3, splitterConfig, null);
+
+        isp1.ConfigureOutputPort(resizeConfig, null);
+        isp2.ConfigureOutputPort(resizeConfig2, null);
+        isp3.ConfigureOutputPort(resizeConfig3, null);
+        isp4.ConfigureOutputPort(resizeConfig4, null);
+
+        imgEncoder.ConfigureOutputPort(portConfig, imgCaptureHandler);
+        imgEncoder2.ConfigureOutputPort(portConfig2, imgCaptureHandler2);
+        imgEncoder3.ConfigureOutputPort(portConfig3, imgCaptureHandler3);
+        imgEncoder4.ConfigureOutputPort(portConfig4, imgCaptureHandler4);
+
+        cam.Camera.StillPort.ConnectTo(splitter);
+        cam.Camera.PreviewPort.ConnectTo(nullSink);
+
+        splitter.Outputs[0].ConnectTo(isp1);
+        splitter.Outputs[1].ConnectTo(isp2);
+        splitter.Outputs[2].ConnectTo(isp3);
+        splitter.Outputs[3].ConnectTo(isp4);
+
+        isp1.Outputs[0].ConnectTo(imgEncoder);
+        isp2.Outputs[0].ConnectTo(imgEncoder2);
+        isp3.Outputs[0].ConnectTo(imgEncoder3);
+        isp4.Outputs[0].ConnectTo(imgEncoder4);
+
+        cam.PrintPipeline();
+
+        // Camera warm up time
+        await Task.Delay(2000);
+        await cam.ProcessAsync(cam.Camera.StillPort);
+    }
+}
+```
+
 <a name='Resizer-Component'/>
 
 <a name='Software-Resizer-Component'/>
 
-## Software resizing - Resizer component
+### Software resizing - Resizer component
 
 The `MMALResizerComponent` can be connected to your pipeline to change the width/height and encoding type/pixel format of frames captured by the camera component. This component would typically be used alongside the splitter component which would allow you to have multiple video outputs at different resolutions.
 
@@ -653,7 +741,7 @@ public async Task ResizerComponentExample()
 
 <a name='ISPComponent'/>
 
-## Hardware accelerated resizing - ISP component
+### Hardware accelerated resizing - ISP component
 
 The ISP component wraps the Image Sensor Processor hardware block to offer hardware accelerated format conversion and resizing. You can use the ISP component with both image stills and video recording pipelines and also connect it to the splitter component should you wish.
 
