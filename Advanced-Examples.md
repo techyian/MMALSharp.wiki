@@ -28,7 +28,6 @@
     1. <a href="#Images-To-Video">FFmpeg - Images to video</a>
 1. <a href="#CircularBuffer">Video record with Circular Buffer</a>
 1. <a href="#StoreMotionVectors">Store motion vectors</a>
-1. <a href="#ISPComponent">Hardware accelerated resizing (ISP component)</a>
 1. <a href="#ImageFxComponent">ImageFx component</a>
 ## Notes
 
